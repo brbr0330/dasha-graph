@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#4A1922">
+<meta name="description" content="Dasha Graph — 나의 인생 대운 그래프. 1~100세 빔쇼타리 대운 그래프와 12하우스 출생 차트를 무료로 보는 미니앱.">
+<title>Dasha Graph Free</title>
+<style>
+/*
+  Dasha Graph Free — 무료 공개용 단일 파일 미니앱
+  Look: a wine-dark miniature poster (cover) opening onto sand-ivory hanji pages ruled in antique gold.
+  Ground: burgundy (#4A1922) for the cover; sand ivory (#FAF5EB) for working pages; parchment (#F2E9DB) for panels.
+  Everything stands inside a thin gold scalloped arch or frame; Hahmlet serif for titles, Pretendard for reading and numbers.
+  All ornaments are inline SVG. No external requests.
+*/
+
+:root{
+  --burgundy:#4A1922;
+  --wine:#6B2130;
+  --gold:#C9A45C;
+  --gold-deep:#A8833D;
+  --emerald:#2B6A58;
+  --forest:#1F4F42;
+  --rose:#B85358;
+  --parchment:#F2E9DB;
+  --ivory:#FAF5EB;
+  --ink:#231A18;
+  --stone:#6D5E57;
+  --paper:#FFFDF7;
+  --gold-line:rgba(201,164,92,.55);
+  --serif:"Hahmlet", Georgia, "Times New Roman", serif;
+  --sans:"Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --shadow:0 10px 30px rgba(74,25,34,.10);
+}
+
+*, *::before, *::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; color-scheme:light; }
+body{
+  margin:0; min-height:100vh; background:var(--ivory); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.6; font-weight:400;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+h1,h2,h3,p,ul,dl,dd,dt{ margin:0; }
+button{ font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+input,select{ font:inherit; color:inherit; }
+[hidden]{ display:none !important; }
+svg{ display:block; }
+a{ color:inherit; }
+::selection{ background:rgba(201,164,92,.4); }
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+:focus-visible{ outline:2.5px solid var(--emerald); outline-offset:2px; border-radius:8px; }
+.cover-frame :focus-visible{ outline-color:var(--gold); }
+
+.screen{ min-height:100vh; min-height:100dvh; }
+.screen-cover{
+  display:flex; align-items:center; justify-content:center;
+  padding: calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+  background: radial-gradient(120% 70% at 50% 0%, var(--wine) 0%, var(--burgundy) 58%, var(--burgundy) 100%);
+}
+.screen-form, .screen-result{ background:var(--ivory); }
+
+/* ---------- icons / sprite ---------- */
+.icon{ width:24px; height:24px; flex:none; pointer-events:none; }
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:54px; padding:12px 22px; border-radius:999px; border:1px solid transparent;
+  font-family:var(--sans); font-size:17px; font-weight:700; line-height:1.3; letter-spacing:-.01em;
+  text-align:center; transition: transform .12s ease, filter .15s ease, background .2s ease, box-shadow .2s ease;
+}
+.btn:active{ transform:scale(.985); filter:brightness(.96); }
+.btn[disabled]{ opacity:.72; pointer-events:none; }
+.btn-block{ width:100%; }
+.btn-gold{
+  background: linear-gradient(180deg, #D9BA76 0%, var(--gold) 52%, #BE9851 100%);
+  color: var(--burgundy); border-color: rgba(250,245,235,.4);
+  box-shadow: 0 10px 24px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.btn-primary{
+  background: linear-gradient(180deg, var(--wine) 0%, var(--burgundy) 100%);
+  color: var(--ivory); border-color: rgba(201,164,92,.6);
+  box-shadow: 0 8px 20px rgba(74,25,34,.22), inset 0 1px 0 rgba(255,255,255,.10);
+}
+.btn-outline-gold{
+  background: var(--paper); color: var(--burgundy); border:1.5px solid var(--gold-deep);
+  box-shadow: 0 2px 8px rgba(74,25,34,.05);
+}
+.btn .arrow{ font-weight:700; }
+.link-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:44px; padding:8px 12px; background:none; border:none;
+  color:var(--burgundy); font-size:14.5px; font-weight:600;
+  text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--gold-deep);
+}
+.link-btn:active{ opacity:.7; }
+
+.icon-btn{
+  width:44px; height:44px; display:grid; place-items:center;
+  border:none; border-radius:50%; background:transparent; color:var(--burgundy);
+  transition: background .15s ease;
+}
+.icon-btn:active{ background:rgba(201,164,92,.22); }
+.icon-btn .icon{ width:26px; height:26px; }
+.arch-head .icon-btn{ background:rgba(250,245,235,.72); }
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translate(-50%, 16px);
+  z-index:100; max-width:min(430px, calc(100vw - 28px)); padding:12px 18px; border-radius:14px;
+  background:var(--burgundy); color:var(--ivory); border:1px solid var(--gold);
+  box-shadow:0 12px 30px rgba(35,26,24,.30); font-size:14px; font-weight:600; line-height:1.5; text-align:center;
+  opacity:0; visibility:hidden; transition:opacity .22s ease, transform .22s ease, visibility .22s; pointer-events:none;
+}
+.toast.show{ opacity:1; visibility:visible; transform:translate(-50%, 0); }
+
+/* ---------- 01 cover ---------- */
+.cover-frame{
+  position:relative; width:100%; max-width:430px; padding:148px 22px 46px;
+  border:1px solid var(--gold); border-top:none; border-radius:0 0 26px 26px;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  color:var(--gold);
+}
+.cover-frame::after{ content:""; position:absolute; left:14px; right:14px; bottom:7px; height:1px; background:rgba(201,164,92,.32); }
+.cover-arch{ position:absolute; top:0; left:-1px; width:calc(100% + 2px); height:auto; color:var(--gold); }
+.cover-inner{ position:relative; width:100%; display:flex; flex-direction:column; align-items:center; }
+.emblem{ width:112px; height:112px; color:var(--gold); margin-top:2px; }
+.cover-title{
+  margin:12px 0 0; font-family:var(--serif); font-weight:700; font-size:clamp(38px, 11.4vw, 48px);
+  line-height:1.08; letter-spacing:.01em; color:var(--gold);
+  background:linear-gradient(180deg, #E9CD91 0%, var(--gold) 55%, #BC954F 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.cover-sub{
+  margin:10px 0 0; font-family:var(--serif); font-weight:600; font-size:clamp(18px, 5vw, 21px);
+  line-height:1.4; color:var(--parchment); letter-spacing:.01em;
+}
+.cover-tag{
+  margin:8px 0 0; font-size:12.5px; font-weight:600; letter-spacing:.08em; color:var(--gold);
+}
+.cover-free{
+  display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:4px 13px; border-radius:999px;
+  border:1px solid rgba(201,164,92,.7); background:rgba(74,25,34,.45);
+  font-size:12px; font-weight:700; letter-spacing:.02em; color:var(--parchment); line-height:1.5;
+}
+.mini-curve{ width:100%; max-width:300px; height:auto; margin-top:16px; }
+.cover-scale{
+  width:100%; max-width:300px; display:flex; justify-content:space-between;
+  margin-top:2px; padding:0 14px; font-size:12px; font-weight:600; color:var(--parchment); opacity:.86;
+}
+.btn-cover{ width:100%; max-width:300px; margin-top:18px; font-size:16.5px; padding-left:14px; padding-right:14px; }
+.cover-note{ margin:12px 0 0; font-size:12px; font-weight:500; color:var(--parchment); opacity:.8; line-height:1.5; }
+.corner-lotus{ position:absolute; bottom:12px; width:72px; height:auto; color:var(--gold); opacity:.82; pointer-events:none; }
+.corner-left{ left:8px; }
+.corner-right{ right:8px; transform:scaleX(-1); }
+
+/* ---------- top bars ---------- */
+.topbar{
+  position:sticky; top:0; z-index:30; padding-top:env(safe-area-inset-top);
+  background:rgba(250,245,235,.94); border-bottom:1px solid rgba(201,164,92,.45);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+.topbar-in{
+  max-width:560px; min-height:54px; margin:0 auto; padding:0 6px;
+  display:grid; grid-template-columns:48px 1fr 48px; align-items:center;
+}
+.topbar-title{
+  font-family:var(--serif); font-size:18px; font-weight:700; color:var(--burgundy);
+  text-align:center; line-height:1.3; letter-spacing:-.005em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* ---------- arch header (step 02) ---------- */
+.arch-head{ position:relative; overflow:hidden; background:var(--ivory); padding-top:env(safe-area-inset-top); }
+.arch-head-bg{
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:min(760px, 100%); height:100%; pointer-events:none;
+}
+.arch-head-in{
+  position:relative; max-width:560px; height:112px; margin:0 auto; padding:0 6px;
+  display:grid; grid-template-columns:48px 1fr 48px; align-items:center;
+}
+.arch-head-in .topbar-title{ font-size:21px; }
+
+/* ---------- wrap ---------- */
+.wrap{
+  width:100%; max-width:560px; margin:0 auto;
+  padding:16px 14px calc(40px + env(safe-area-inset-bottom));
+}
+.wrap-form{ max-width:560px; padding-top:8px; }
+
+/* ---------- form ---------- */
+.field{ margin-bottom:18px; min-width:0; }
+.field-label{
+  display:block; margin-bottom:8px; font-size:14.5px; font-weight:700; color:var(--ink); line-height:1.4;
+}
+.field-label-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:2px; }
+.field-label-row .field-label{ margin-bottom:0; }
+.field-hint{ margin:7px 2px 0; font-size:12.5px; color:var(--stone); line-height:1.5; }
+.input{
+  display:block; width:100%; min-width:0; max-width:100%; min-height:52px; padding:12px 14px;
+  border-radius:12px; border:1px solid var(--gold); background:var(--paper); color:var(--ink);
+  font-size:16px; line-height:1.4; box-shadow:inset 0 1px 2px rgba(74,25,34,.04);
+  transition:border-color .15s ease, box-shadow .15s ease;
+  -webkit-appearance:none; appearance:none;
+}
+input[type="date"].input, input[type="time"].input{ text-align:left; }
+input[type="date"].input::-webkit-date-and-time-value,
+input[type="time"].input::-webkit-date-and-time-value{ text-align:left; }
+input[type="date"].input::-webkit-calendar-picker-indicator,
+input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor:pointer; }
+.input::placeholder{ color:var(--stone); opacity:1; }
+.input:focus{ outline:none; border-color:var(--emerald); box-shadow:0 0 0 3px rgba(43,106,88,.2); }
+.input:disabled{ opacity:.45; }
+.input.is-invalid{ border-color:var(--rose); box-shadow:0 0 0 3px rgba(184,83,88,.16); }
+.input-custom{ margin-top:9px; }
+
+.seg-pills{ display:flex; gap:8px; }
+.pill-radio{ position:relative; flex:1; min-width:0; }
+.pill-radio input{
+  position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer;
+}
+.pill-radio span{
+  display:flex; align-items:center; justify-content:center; min-height:50px; padding:8px 6px;
+  border-radius:999px; border:1px solid var(--gold); background:var(--paper); color:var(--ink);
+  font-size:15.5px; font-weight:600; line-height:1.3; transition:background .18s, color .18s, border-color .18s;
+  white-space:nowrap;
+}
+.pill-radio input:checked + span{ background:var(--emerald); border-color:var(--emerald); color:var(--ivory); box-shadow:inset 0 1px 0 rgba(255,255,255,.16); }
+.pill-radio input:focus-visible + span{ outline:2.5px solid var(--emerald); outline-offset:2px; }
+
+.check-inline{
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 4px;
+  font-size:14.5px; font-weight:600; color:var(--ink); cursor:pointer; white-space:nowrap;
+}
+.check-inline input{ width:20px; height:20px; margin:0; accent-color:var(--emerald); }
+.time-unknown-note{
+  display:flex; align-items:center; min-height:52px; padding:12px 14px; border-radius:12px;
+  border:1px dashed var(--gold-deep); background:var(--parchment); color:var(--stone);
+  font-size:14px; line-height:1.5; font-weight:500;
+}
+
+.select-wrap{ position:relative; }
+.select-wrap::after{
+  content:""; position:absolute; right:19px; top:50%; width:9px; height:9px;
+  border-right:1.9px solid var(--gold-deep); border-bottom:1.9px solid var(--gold-deep);
+  transform:translateY(-70%) rotate(45deg); pointer-events:none;
+}
+.select{ padding-right:42px; }
+.select:invalid, .select option[value=""]{ color:var(--stone); }
+
+.form-error{
+  margin:0 0 14px; padding:12px 14px; border-radius:12px; border:1px solid rgba(184,83,88,.55);
+  background:rgba(184,83,88,.10); color:var(--burgundy); font-size:14px; font-weight:600; line-height:1.5;
+}
+.form-error:focus{ outline:none; }
+.example-row{ display:flex; justify-content:center; margin-top:4px; }
+.fine-print{ margin:14px 2px 0; font-size:12px; line-height:1.6; color:var(--stone); text-align:center; }
+
+/* ---------- result head ---------- */
+.result-head{ padding:14px 2px 12px; }
+.result-name{
+  font-family:var(--serif); font-weight:700; font-size:clamp(24px, 6.6vw, 30px);
+  line-height:1.28; color:var(--burgundy); letter-spacing:-.01em; overflow-wrap:anywhere;
+}
+.result-birth{ margin-top:8px; font-size:14px; color:var(--stone); line-height:1.5; font-weight:500; }
+.badge-row{ display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+.badge{
+  display:inline-flex; align-items:center; min-height:30px; padding:4px 12px; border-radius:999px;
+  font-size:13.5px; font-weight:700; line-height:1.3; white-space:nowrap;
+}
+.badge-burgundy{ background:var(--burgundy); color:var(--ivory); }
+.badge-emerald{ background:var(--emerald); color:var(--ivory); }
+.badge-gold{ background:var(--paper); color:var(--burgundy); border:1px solid var(--gold-deep); }
+
+/* ---------- section tabs (jump + scroll) ---------- */
+.sec-tabs{
+  position:sticky; top:calc(54px + env(safe-area-inset-top)); z-index:25;
+  display:flex; gap:6px; padding:8px 0 9px; margin:0 -2px 2px;
+  background:rgba(250,245,235,.95); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(201,164,92,.28);
+}
+.sec-tab{
+  flex:1; min-width:0; min-height:44px; padding:8px 8px; border-radius:999px;
+  border:1px solid rgba(201,164,92,.62); background:var(--paper); color:var(--stone);
+  font-size:14.5px; font-weight:700; line-height:1.25; letter-spacing:-.01em;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.sec-tab.active{ background:var(--burgundy); color:var(--ivory); border-color:var(--burgundy); box-shadow:0 4px 12px rgba(74,25,34,.2); }
+.sec-tab:active{ transform:scale(.985); }
+.sec-panel{ scroll-margin-top:calc(122px + env(safe-area-inset-top)); }
+
+/* ---------- panels ---------- */
+.panel{
+  background:var(--paper); border:1px solid rgba(201,164,92,.62); border-radius:20px;
+  padding:14px 12px 12px; box-shadow:0 6px 20px rgba(74,25,34,.06); min-width:0;
+}
+.panel-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 4px 8px; }
+.panel-title{ font-family:var(--serif); font-size:17.5px; font-weight:700; color:var(--burgundy); line-height:1.35; }
+.free-chip{
+  flex:none; display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px;
+  background:var(--emerald); color:var(--ivory); font-size:12px; font-weight:700; line-height:1.4; white-space:nowrap;
+}
+.panel-hint{ margin:2px 4px 0; font-size:12px; line-height:1.55; color:var(--stone); }
+.result-grid{ display:grid; gap:16px; min-width:0; }
+.result-grid > *{ min-width:0; }
+
+/* ---------- graph ---------- */
+.graph-readout{ margin:0 4px 2px; min-height:21px; font-size:13px; color:var(--stone); line-height:1.5; font-weight:500; }
+.graph-readout b{ color:var(--ink); font-weight:700; }
+.graph-wrap{ width:100%; min-width:0; }
+.graph-wrap svg{ width:100%; height:auto; overflow:visible; touch-action:pan-y; -webkit-user-select:none; user-select:none; cursor:crosshair; }
+.graph-wrap text{ font-family:var(--sans); pointer-events:none; }
+.legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:2px 4px; padding:4px 0 2px; }
+.legend-item{
+  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 12px;
+  border-radius:999px; border:1px solid transparent; background:transparent; color:var(--stone);
+  font-size:13.5px; font-weight:600; line-height:1.3;
+}
+.legend-item.active{ color:var(--ink); font-weight:700; background:var(--parchment); border-color:rgba(201,164,92,.55); }
+.legend-item[aria-pressed="false"]{ opacity:.55; text-decoration:line-through; text-decoration-color:var(--stone); }
+.legend-item[aria-pressed="false"] .swatch{ background:var(--stone); opacity:.5; }
+.swatch{ display:inline-block; width:16px; height:3px; border-radius:2px; background:var(--c); flex:none; }
+.swatch-all{ --c:var(--emerald); }
+.swatch-wealth{ --c:var(--gold); }
+.swatch-love{ --c:var(--rose); }
+
+#graphSvg .curve{ fill:none; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; opacity:.95; transition:opacity .22s ease; }
+#graphSvg .curve-all{ stroke-width:3.2; opacity:1; }
+#graphSvg .area{ opacity:.5; transition:opacity .22s ease; }
+#graphSvg .area-love, #graphSvg .area-wealth{ opacity:.34; }
+#graphSvg .dom-all, #graphSvg .dom-love, #graphSvg .dom-wealth{ transition:opacity .22s ease; }
+#graphSvg[data-off~="all"] .dom-all,
+#graphSvg[data-off~="love"] .dom-love,
+#graphSvg[data-off~="wealth"] .dom-wealth{ opacity:0 !important; }
+
+/* ---------- 12-house chart ---------- */
+.chart-meta{ margin:0 4px 8px; font-size:11.5px; color:var(--stone); line-height:1.55; font-weight:500; }
+.chart-notice{
+  margin:0 2px 10px; padding:11px 13px; border-radius:12px; border:1px dashed var(--gold-deep);
+  background:var(--parchment); color:var(--ink); font-size:12.5px; line-height:1.62; font-weight:500;
+}
+.chart-notice b{ color:var(--burgundy); font-weight:700; }
+.chart-wrap{ width:100%; max-width:430px; margin:0 auto; }
+.chart-wrap svg{ width:100%; height:auto; }
+.chart-wrap text{ font-family:var(--sans); }
+.chart-key{
+  display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; margin:6px 0 8px;
+  font-size:11.5px; color:var(--stone); font-weight:600; line-height:1.5;
+}
+.chart-key i{ display:inline-block; vertical-align:-1px; margin-right:5px; }
+.chart-key .key-asc{ width:9px; height:9px; border-radius:50%; background:var(--emerald); }
+.chart-key .key-now{ width:16px; height:10px; border-radius:3px; background:rgba(201,164,92,.55); border:1px solid var(--gold-deep); }
+
+.table-wrap{ margin-top:2px; border-top:1px solid rgba(201,164,92,.55); }
+.house-table{ width:100%; table-layout:fixed; border-collapse:collapse; font-size:12.5px; line-height:1.45; }
+.house-table col.col-h{ width:14%; }
+.house-table col.col-area{ width:24%; }
+.house-table col.col-sign{ width:23%; }
+.house-table col.col-planets{ width:39%; }
+.house-table th{
+  padding:8px 4px 6px; text-align:left; font-size:11.5px; font-weight:700; color:var(--stone);
+  letter-spacing:.01em; white-space:nowrap; border-bottom:1px solid rgba(168,131,61,.7);
+}
+.house-table td{ padding:8px 4px; border-bottom:1px solid rgba(201,164,92,.30); vertical-align:top; color:var(--ink); }
+.house-table tr:last-child td{ border-bottom:none; }
+.house-table tr.is-asc td{ background:rgba(43,106,88,.05); }
+.house-table .ht-h{ font-family:var(--serif); font-weight:700; font-size:13.5px; color:var(--burgundy); white-space:nowrap; }
+.house-table .ht-area{ font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+.house-table .ht-sign{ font-weight:700; color:var(--emerald); white-space:nowrap; font-size:12px; }
+.house-table .ht-planets{ min-width:0; }
+.p-chip{
+  display:inline-block; margin:0 3px 3px 0; padding:1px 6px; border-radius:999px;
+  background:var(--parchment); border:1px solid rgba(201,164,92,.55);
+  font-size:12px; font-weight:700; color:var(--ink); white-space:nowrap; line-height:1.5;
+}
+.p-chip.p-asc{ background:var(--emerald); border-color:var(--emerald); color:var(--ivory); }
+.p-chip.p-now{ background:rgba(201,164,92,.30); border-color:var(--gold-deep); color:var(--burgundy); }
+.ht-empty{ color:var(--stone); }
+.chart-note{ margin:12px 2px 0; font-size:12px; line-height:1.6; color:var(--stone); }
+
+/* ---------- actions ---------- */
+.actions-stack{ display:grid; gap:4px; margin-top:18px; }
+.actions-stack .link-btn{ justify-self:center; }
+.copy-fallback{
+  margin-top:8px; padding:12px 14px; border-radius:14px; border:1px dashed var(--gold-deep); background:var(--parchment);
+}
+.copy-fallback span{ display:block; font-size:12px; font-weight:700; color:var(--stone); margin-bottom:4px; }
+.copy-fallback code{ display:block; font-size:13px; line-height:1.6; color:var(--ink); word-break:break-all; -webkit-user-select:all; user-select:all; }
+
+/* ---------- wide screens ---------- */
+@media (min-width: 900px){
+  .wrap{ max-width:1080px; padding:30px 32px 64px; }
+  .wrap-form{ max-width:860px; }
+  .topbar-in{ max-width:1080px; padding:0 24px; }
+  .arch-head-in{ max-width:1080px; padding:0 26px; }
+  .cover-frame{ max-width:460px; padding:162px 30px 50px; }
+  .emblem{ width:124px; height:124px; }
+
+  #infoForm{ display:grid; grid-template-columns:1fr 1fr; column-gap:24px; align-items:start; }
+  #infoForm .field-span{ grid-column:1 / -1; }
+  #infoForm .example-row{ margin-top:0; }
+
+  .result-head{ padding-top:20px; }
+  .result-grid{ grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); gap:26px; align-items:start; }
+  .result-grid .panel{ padding:18px 18px 14px; }
+  .graph-panel{ position:sticky; top:136px; }
+  .sec-tabs{ max-width:560px; }
+  .actions-stack{ max-width:440px; margin-left:auto; margin-right:auto; }
+}
+
+@media (max-width: 360px){
+  .pill-radio span{ font-size:14px; padding:8px 2px; }
+  .badge{ font-size:12.5px; padding:4px 10px; }
+  .sec-tab{ font-size:13.5px; }
+  .house-table{ font-size:12px; }
+  .house-table td, .house-table th{ padding-left:3px; padding-right:3px; }
+  .house-table .ht-sign{ font-size:11px; }
+}
+@media (max-width: 330px){
+  .house-table .ht-sign{ font-size:10.5px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- inline SVG sprite (no external requests) -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M14.6 5.2 7.8 12l6.8 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.6" y="8.6" width="10.8" height="10.8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.4 8.6V6.6a2 2 0 0 0-2-2H6.6a2 2 0 0 0-2 2v6.8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ===================== 01 표지 ===================== -->
+<main id="screen-1" class="screen screen-cover" data-step="1">
+  <div class="cover-frame">
+    <svg class="cover-arch" viewBox="0 0 400 170" aria-hidden="true">
+      <defs>
+        <linearGradient id="archFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#C9A45C" stop-opacity=".26"/>
+          <stop offset="1" stop-color="#C9A45C" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 170 C12 128 26 96 46 76 Q60 36 100 42 Q118 12 156 24 Q176 6 200 16 Q224 6 244 24 Q282 12 300 42 Q340 36 354 76 C374 96 388 128 400 170 Z" fill="url(#archFade)"/>
+      <path d="M0 170 C12 128 26 96 46 76 Q60 36 100 42 Q118 12 156 24 Q176 6 200 16 Q224 6 244 24 Q282 12 300 42 Q340 36 354 76 C374 96 388 128 400 170" fill="none" stroke="#C9A45C" stroke-width="1.6"/>
+      <path d="M16 170 C26 132 38 106 56 86 Q70 52 104 56 Q122 28 158 37 Q178 21 200 30 Q222 21 242 37 Q278 28 296 56 Q330 52 344 86 C362 106 374 132 384 170" fill="none" stroke="#C9A45C" stroke-width=".8" opacity=".6"/>
+      <g fill="#C9A45C">
+        <circle cx="46" cy="76" r="2"/><circle cx="100" cy="42" r="2"/><circle cx="156" cy="24" r="2"/><circle cx="200" cy="16" r="2.4"/>
+        <circle cx="244" cy="24" r="2"/><circle cx="300" cy="42" r="2"/><circle cx="354" cy="76" r="2"/>
+        <path d="M200 4l1.8 5-1.8 5-1.8-5z"/>
+      </g>
+    </svg>
+
+    <div class="cover-inner">
+      <svg class="emblem" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <path id="emb-ray" d="M60 5 L62.6 17 L60 22 L57.4 17 Z"/>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <circle cx="60" cy="60" r="47" opacity=".85"/>
+          <circle cx="60" cy="60" r="40" stroke-width=".8" stroke-dasharray="1.5 4.5" opacity=".8"/>
+          <circle cx="60" cy="60" r="27" opacity=".7"/>
+        </g>
+        <g fill="currentColor">
+          <use href="#emb-ray"/><use href="#emb-ray" transform="rotate(22.5 60 60)"/><use href="#emb-ray" transform="rotate(45 60 60)"/><use href="#emb-ray" transform="rotate(67.5 60 60)"/>
+          <use href="#emb-ray" transform="rotate(90 60 60)"/><use href="#emb-ray" transform="rotate(112.5 60 60)"/><use href="#emb-ray" transform="rotate(135 60 60)"/><use href="#emb-ray" transform="rotate(157.5 60 60)"/>
+          <use href="#emb-ray" transform="rotate(180 60 60)"/><use href="#emb-ray" transform="rotate(202.5 60 60)"/><use href="#emb-ray" transform="rotate(225 60 60)"/><use href="#emb-ray" transform="rotate(247.5 60 60)"/>
+          <use href="#emb-ray" transform="rotate(270 60 60)"/><use href="#emb-ray" transform="rotate(292.5 60 60)"/><use href="#emb-ray" transform="rotate(315 60 60)"/><use href="#emb-ray" transform="rotate(337.5 60 60)"/>
+        </g>
+        <g fill="currentColor">
+          <path d="M60 26l3.4 5-3.4 5-3.4-5z"/>
+          <path d="M60 94l3.4-5-3.4-5-3.4 5z"/>
+          <path d="M26 60l5-3.4 5 3.4-5 3.4z"/>
+          <path d="M94 60l-5-3.4-5 3.4 5 3.4z"/>
+        </g>
+        <path d="M65 40 A21 21 0 1 0 82 69 A16.5 16.5 0 1 1 65 40 Z" fill="currentColor"/>
+        <path d="M59.5 51 l2.7 7.6 7.6 2.7 -7.6 2.7 -2.7 7.6 -2.7 -7.6 -7.6 -2.7 7.6 -2.7z" fill="#4A1922"/>
+        <g fill="currentColor"><circle cx="90" cy="38" r="1.6"/><circle cx="32" cy="42" r="1.4"/><circle cx="92" cy="86" r="1.3"/><circle cx="28" cy="82" r="1.5"/></g>
+      </svg>
+
+      <h1 class="cover-title">Dasha Graph</h1>
+      <p class="cover-sub">나의 인생 대운 그래프</p>
+      <p class="cover-tag">인도 베딕 점성술 · 나의 100년 날씨</p>
+      <span class="cover-free">✦ 무료 그래프 · 12하우스 차트</span>
+
+      <svg class="mini-curve" viewBox="0 0 300 128" aria-hidden="true">
+        <defs>
+          <linearGradient id="mcFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#C9A45C" stop-opacity=".4"/>
+            <stop offset="1" stop-color="#C9A45C" stop-opacity="0"/>
+          </linearGradient>
+          <path id="mcLotus" d="M0 0 C-5 -8 -4 -14 0 -18 C4 -14 5 -8 0 0 Z M0 0 C-8 -3 -13 -9 -14 -16 C-7 -15 -2 -9 0 0 Z M0 0 C8 -3 13 -9 14 -16 C7 -15 2 -9 0 0 Z" fill="none" stroke="#C9A45C" stroke-width="1.1" stroke-linejoin="round"/>
+        </defs>
+        <g stroke="#C9A45C" stroke-width=".5" opacity=".24">
+          <line x1="14" y1="40" x2="292" y2="40"/><line x1="14" y1="70" x2="292" y2="70"/><line x1="14" y1="100" x2="292" y2="100"/>
+        </g>
+        <path d="M14 100 C40 86 52 62 72 60 C88 58 92 82 110 86 C130 90 136 62 158 48 C180 34 192 48 210 58 C230 70 238 44 256 30 C266 22 280 26 292 36 L292 106 L14 106 Z" fill="url(#mcFill)"/>
+        <path d="M14 100 C40 86 52 62 72 60 C88 58 92 82 110 86 C130 90 136 62 158 48 C180 34 192 48 210 58 C230 70 238 44 256 30 C266 22 280 26 292 36" fill="none" stroke="#C9A45C" stroke-width="2" stroke-linecap="round"/>
+        <line x1="14" y1="106" x2="292" y2="106" stroke="#C9A45C" stroke-width=".8" opacity=".7"/>
+        <g transform="translate(72 60)"><use href="#mcLotus"/></g>
+        <g transform="translate(158 48) scale(.85)"><use href="#mcLotus"/></g>
+        <g transform="translate(256 30) scale(.72)"><use href="#mcLotus"/></g>
+        <g fill="#C9A45C">
+          <circle cx="72" cy="60" r="2"/><circle cx="158" cy="48" r="2"/><circle cx="256" cy="30" r="2"/>
+          <circle cx="40" cy="34" r="1.2" opacity=".7"/><circle cx="206" cy="24" r="1.2" opacity=".7"/><circle cx="120" cy="24" r="1.2" opacity=".7"/>
+        </g>
+        <path d="M122 22 A9 9 0 1 0 134 34 A7 7 0 1 1 122 22 Z" fill="#C9A45C" opacity=".9"/>
+        <path d="M188 16 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#C9A45C" opacity=".85"/>
+      </svg>
+      <div class="cover-scale" aria-hidden="true"><span>0세</span><span>50세</span><span>100세</span></div>
+
+      <button class="btn btn-gold btn-cover" id="btnStart" type="button">무료로 그래프 · 하우스 차트 보기 <span class="arrow" aria-hidden="true">→</span></button>
+      <p class="cover-note">회원가입 없이 · 설치 없이 · 바로 무료로</p>
+    </div>
+
+    <svg class="corner-lotus corner-left" viewBox="0 0 120 100" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 96 C48 76 44 54 60 34 C76 54 72 76 60 96 Z"/>
+        <path d="M60 96 C36 84 22 64 24 42 C46 50 58 70 60 96 Z"/>
+        <path d="M60 96 C84 84 98 64 96 42 C74 50 62 70 60 96 Z"/>
+        <path d="M60 96 C30 100 10 90 2 72 C24 70 48 78 60 96 Z"/>
+        <path d="M60 96 C90 100 110 90 118 72 C96 70 72 78 60 96 Z"/>
+        <path d="M60 90 C58 72 58 56 60 44" opacity=".55"/>
+        <path d="M56 92 C42 80 33 64 30 52" opacity=".55"/>
+        <path d="M64 92 C78 80 87 64 90 52" opacity=".55"/>
+      </g>
+    </svg>
+    <svg class="corner-lotus corner-right" viewBox="0 0 120 100" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 96 C48 76 44 54 60 34 C76 54 72 76 60 96 Z"/>
+        <path d="M60 96 C36 84 22 64 24 42 C46 50 58 70 60 96 Z"/>
+        <path d="M60 96 C84 84 98 64 96 42 C74 50 62 70 60 96 Z"/>
+        <path d="M60 96 C30 100 10 90 2 72 C24 70 48 78 60 96 Z"/>
+        <path d="M60 96 C90 100 110 90 118 72 C96 70 72 78 60 96 Z"/>
+        <path d="M60 90 C58 72 58 56 60 44" opacity=".55"/>
+        <path d="M56 92 C42 80 33 64 30 52" opacity=".55"/>
+        <path d="M64 92 C78 80 87 64 90 52" opacity=".55"/>
+      </g>
+    </svg>
+  </div>
+</main>
+
+<!-- ===================== 02 정보 입력 ===================== -->
+<main id="screen-2" class="screen screen-form" data-step="2" hidden>
+  <header class="arch-head">
+    <svg class="arch-head-bg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 120 C18 98 30 76 52 63 Q70 28 112 38 Q150 6 200 8 Q250 6 288 38 Q330 28 348 63 C370 76 382 98 400 120 Z" fill="#F2E9DB"/>
+      <path d="M0 120 C18 98 30 76 52 63 Q70 28 112 38 Q150 6 200 8 Q250 6 288 38 Q330 28 348 63 C370 76 382 98 400 120" fill="none" stroke="#C9A45C" stroke-width="1.4"/>
+      <path d="M12 120 C26 102 38 84 58 72 Q74 41 113 49 Q151 20 200 21 Q249 20 287 49 Q326 41 342 72 C362 84 374 102 388 120" fill="none" stroke="#C9A45C" stroke-width=".8" opacity=".6"/>
+    </svg>
+    <div class="arch-head-in">
+      <button class="icon-btn" id="back2" type="button" aria-label="표지로 돌아가기"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
+      <h1 class="topbar-title">정보 입력</h1>
+      <span aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <div class="wrap wrap-form">
+    <form id="infoForm" novalidate autocomplete="off">
+      <div class="field">
+        <label class="field-label" for="fName">이름</label>
+        <input class="input" id="fName" name="name" type="text" maxlength="20" placeholder="이름을 입력해 주세요" autocomplete="name">
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="genderLabel">성별</span>
+        <div class="seg-pills" role="radiogroup" aria-labelledby="genderLabel">
+          <label class="pill-radio"><input type="radio" name="gender" value="female"><span>여성</span></label>
+          <label class="pill-radio"><input type="radio" name="gender" value="male"><span>남성</span></label>
+          <label class="pill-radio"><input type="radio" name="gender" value="none" checked><span>선택 안 함</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="fBirthDate">생년월일</label>
+        <input class="input" id="fBirthDate" name="birthDate" type="date" min="1900-01-01">
+      </div>
+
+      <div class="field">
+        <div class="field-label-row">
+          <label class="field-label" for="fBirthTime">태어난 시간</label>
+          <label class="check-inline"><input type="checkbox" id="fTimeUnknown"><span>시간 모름</span></label>
+        </div>
+        <input class="input" id="fBirthTime" name="birthTime" type="time">
+        <p class="time-unknown-note" id="timeUnknownNote" hidden>시간을 몰라도 괜찮아요. 정오(12:00) 기준으로 달(Moon)의 별자리를 참고해 계산해 드려요.</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="fRegion">출생 지역</label>
+        <div class="select-wrap">
+          <select class="input select" id="fRegion" name="region">
+            <option value="" selected disabled>출생 지역을 선택해 주세요</option>
+            <option value="서울">서울특별시 (서울)</option>
+            <option value="부산">부산광역시 (부산)</option>
+            <option value="대구">대구광역시 (대구)</option>
+            <option value="인천">인천광역시 (인천)</option>
+            <option value="광주">광주광역시 (광주)</option>
+            <option value="대전">대전광역시 (대전)</option>
+            <option value="울산">울산광역시 (울산)</option>
+            <option value="세종">세종특별자치시 (세종)</option>
+            <option value="제주">제주특별자치도 (제주)</option>
+            <option value="custom">직접 입력</option>
+          </select>
+        </div>
+        <input class="input input-custom" id="fRegionCustom" type="text" maxlength="24" placeholder="출생 도시를 입력해 주세요 (예: 수원)" hidden>
+        <p class="field-hint" id="regionCustomHint" hidden>직접 입력한 지역은 국내 중심 좌표를 기준으로 참고 계산해요.</p>
+      </div>
+
+      <p class="form-error field-span" id="formError" role="alert" tabindex="-1" hidden></p>
+
+      <button class="btn btn-primary btn-block field-span" id="btnCalc" type="submit"><span aria-hidden="true">✦</span> 내 그래프 &amp; 하우스 차트 보기 <span aria-hidden="true">✦</span></button>
+      <p class="fine-print field-span">입력하신 정보는 외부로 전송되지 않고 이 페이지 안에서만 계산에 쓰여요. 가입 없이 무료로 볼 수 있어요.</p>
+    </form>
+  </div>
+</main>
+
+<!-- ===================== 03 무료 결과 (대운 그래프 + 12하우스 차트) ===================== -->
+<main id="screen-3" class="screen screen-result" data-step="3" hidden>
+  <header class="topbar">
+    <div class="topbar-in">
+      <button class="icon-btn" id="back3" type="button" aria-label="정보 입력으로 돌아가기"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
+      <h1 class="topbar-title">Dasha Graph</h1>
+      <span aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="result-head">
+      <h2 class="result-name" id="resName">나의 Dasha Graph</h2>
+      <p class="result-birth" id="resBirth"></p>
+      <div class="badge-row" id="resBadges"></div>
+    </section>
+
+    <nav class="sec-tabs" role="tablist" aria-label="결과 섹션 선택">
+      <button class="sec-tab active" id="tab-graph" role="tab" aria-selected="true" aria-controls="sec-graph" data-sec="graph" type="button">1~100세 대운 그래프</button>
+      <button class="sec-tab" id="tab-houses" role="tab" aria-selected="false" aria-controls="sec-houses" data-sec="houses" tabindex="-1" type="button">12하우스 차트</button>
+    </nav>
+
+    <div class="result-grid">
+      <section class="panel graph-panel sec-panel" id="sec-graph" role="tabpanel" aria-labelledby="tab-graph">
+        <div class="panel-head">
+          <h2 class="panel-title" id="graphTitle">1~100세 Dasha Graph</h2>
+          <span class="free-chip">무료 전체 공개</span>
+        </div>
+        <p class="graph-readout" id="graphReadout" aria-live="polite">그래프를 누르거나 좌우로 드래그해 나이별 대운과 날씨 점수를 확인해 보세요.</p>
+        <div class="graph-wrap">
+          <svg id="graphSvg" viewBox="0 0 360 312" role="img" aria-label="0세부터 100세까지의 대운 날씨 그래프"></svg>
+        </div>
+        <div class="legend" id="graphLegend" role="group" aria-label="곡선 표시 선택">
+          <button class="legend-item active" data-dom="all" aria-pressed="true" type="button"><i class="swatch swatch-all"></i>전체</button>
+          <button class="legend-item active" data-dom="love" aria-pressed="true" type="button"><i class="swatch swatch-love"></i>애정</button>
+          <button class="legend-item active" data-dom="wealth" aria-pressed="true" type="button"><i class="swatch swatch-wealth"></i>재물</button>
+        </div>
+        <p class="panel-hint">범례를 누르면 곡선을 켜고 끌 수 있어요. 위쪽 컬러 밴드는 9개 대운 구간, 점선은 지금 나예요.</p>
+      </section>
+
+      <section class="panel house-panel sec-panel" id="sec-houses" role="tabpanel" aria-labelledby="tab-houses">
+        <div class="panel-head">
+          <h2 class="panel-title" id="houseTitle">나의 12하우스 출생 차트</h2>
+          <span class="free-chip">북인도식</span>
+        </div>
+        <p class="chart-meta" id="chartMeta">북인도식(North Indian) 다이아몬드 차트 · 라히리(Lahiri) 항성황도 · 정수궁(Whole Sign) 하우스</p>
+        <p class="chart-notice" id="timeUnknownChartNote" hidden><b>시간 모름 참고 안내</b> · 태어난 시간을 몰라 정오(12:00 KST) 기준으로 계산했어요. 상승궁(ASC)은 달(Moon)이 있는 별자리를 1하우스로 삼는 <b>찬드라 라그나(Chandra Lagna)</b> 참고 기준이며, 실제 상승궁과 하우스 배치는 출생 시간에 따라 달라질 수 있습니다. 차트의 <b>ASC*</b>가 이 참고 기준을 뜻해요.</p>
+        <div class="chart-wrap">
+          <svg id="houseChartSvg" viewBox="0 0 360 360" role="img" aria-label="12하우스 북인도식 출생 차트"></svg>
+        </div>
+        <div class="chart-key" aria-hidden="true">
+          <span><i class="key key-asc"></i>ASC = 상승궁(1하우스)</span>
+          <span><i class="key key-now"></i>지금 대운의 주인 행성</span>
+        </div>
+        <div class="table-wrap">
+          <table class="house-table">
+            <caption class="sr-only">12하우스별 별자리와 배치된 행성</caption>
+            <colgroup><col class="col-h"><col class="col-area"><col class="col-sign"><col class="col-planets"></colgroup>
+            <thead><tr><th scope="col">하우스</th><th scope="col">삶의 영역</th><th scope="col">별자리</th><th scope="col">행성</th></tr></thead>
+            <tbody id="houseTableBody"></tbody>
+          </table>
+        </div>
+        <p class="chart-note" id="houseNote">시제품 간이 계산 엔진 기준 참고 차트입니다 (실제 천체 정밀 좌표는 추후 스위스 에페메리스 연동 예정).</p>
+      </section>
+    </div>
+
+    <div class="actions-stack">
+      <button class="btn btn-outline-gold btn-block" id="btnCopy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>결과 링크 복사</button>
+      <div class="copy-fallback" id="copyFallback" hidden>
+        <span>결과 링크</span>
+        <code id="copyFallbackText"></code>
+      </div>
+      <button class="link-btn" id="btnReinput" type="button">다시 입력하기</button>
+      <p class="fine-print">복사한 링크를 열면 같은 그래프와 하우스 차트가 바로 나타나요. 링크에는 입력한 이름·출생 정보가 함께 담겨요.</p>
+    </div>
+
+    <p class="fine-print">© Dasha Graph · 인도 베딕 점성술은 전통 상징 체계에 기반한 참고용 콘텐츠이며, 의학·법률·투자 판단의 근거가 아닙니다.</p>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     Dasha Graph Free — single-file script
+     - No network requests, no external assets.
+     - Simplified astronomy engine (low-precision positions + Lahiri ayanamsa)
+       for the Vimshottari dasha and the whole-sign 12-house chart.
+     - Dialogs are built into the page; copy uses document.execCommand only.
+     - Draft inputs are kept in sessionStorage (this session only), written
+       on taps/typing; nothing is written while the page loads.
+     ============================================================ */
+
+  var PREFIX = 'dasha.free.v1.';
+  var TODAY = (function(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
+
+  var VIM = [
+    { key:'ketu', ko:'케투', years:7 },
+    { key:'venus', ko:'금성', years:20 },
+    { key:'sun', ko:'태양', years:6 },
+    { key:'moon', ko:'달', years:10 },
+    { key:'mars', ko:'화성', years:7 },
+    { key:'rahu', ko:'라후', years:18 },
+    { key:'jupiter', ko:'목성', years:16 },
+    { key:'saturn', ko:'토성', years:19 },
+    { key:'mercury', ko:'수성', years:17 }
+  ];
+
+  var LORD = {
+    ketu:    { ko:'케투', tint:'#6D5E57', scores:{ all:50, love:42, wealth:46 } },
+    venus:   { ko:'금성', tint:'#B85358', scores:{ all:72, love:86, wealth:66 } },
+    sun:     { ko:'태양', tint:'#C9A45C', scores:{ all:68, love:58, wealth:72 } },
+    moon:    { ko:'달',   tint:'#2B6A58', scores:{ all:56, love:70, wealth:52 } },
+    mars:    { ko:'화성', tint:'#B85358', scores:{ all:72, love:60, wealth:78 } },
+    rahu:    { ko:'라후', tint:'#C9A45C', scores:{ all:86, love:72, wealth:92 } },
+    jupiter: { ko:'목성', tint:'#2B6A58', scores:{ all:80, love:76, wealth:84 } },
+    saturn:  { ko:'토성', tint:'#6D5E57', scores:{ all:58, love:52, wealth:62 } },
+    mercury: { ko:'수성', tint:'#2B6A58', scores:{ all:66, love:62, wealth:70 } }
+  };
+
+  var SIGN_KO = ['양자리','황소자리','쌍둥이자리','게자리','사자자리','처녀자리','천칭자리','전갈자리','사수자리','염소자리','물병자리','물고기자리'];
+  var SIGN_SHORT = ['양','황소','쌍둥','게','사자','처녀','천칭','전갈','사수','염소','물병','물고기'];
+  var PLANET_ORDER = ['sun','moon','mercury','venus','mars','jupiter','saturn','rahu','ketu'];
+  var PLANET_KO = { sun:'태양', moon:'달', mercury:'수성', venus:'금성', mars:'화성', jupiter:'목성', saturn:'토성', rahu:'라후', ketu:'케투' };
+  var HOUSE_AREA = ['나/성향','저축/자산','형제/소통','가정/내면','창작/연애','일/건강','파트너십','변화/공유','배움/행운','커리어','수입/인맥','휴식/해방'];
+
+  /* birth-city coordinates (degrees, east positive) */
+  var CITIES = {
+    '서울': { lat:37.5665, lon:126.9780 },
+    '부산': { lat:35.1796, lon:129.0756 },
+    '대구': { lat:35.8714, lon:128.6014 },
+    '인천': { lat:37.4563, lon:126.7052 },
+    '광주': { lat:35.1595, lon:126.8526 },
+    '대전': { lat:36.3504, lon:127.3845 },
+    '울산': { lat:35.5384, lon:129.3114 },
+    '세종': { lat:36.4800, lon:127.2890 },
+    '제주': { lat:33.4996, lon:126.5312 }
+  };
+  var DEFAULT_GEO = { lat:36.5, lon:127.8 };
+
+  var DOMS = ['all', 'love', 'wealth'];
+  var DOM_KO = { all:'전체', love:'애정', wealth:'재물' };
+  var CURVE_COLOR = { all:'#2B6A58', wealth:'#C9A45C', love:'#B85358' };
+  var GEO = { W:360, H:312, PL:34, PR:352, PT:74, PB:282, BAND_Y:2, BAND_H:42 };
+
+  /* ---------------- state ---------------- */
+  var state = {
+    name:'', gender:'none', birthDate:'', birthTime:'', timeUnknown:false, region:'', regionCustom:'',
+    step:1, doms:{ all:true, love:true, wealth:true }
+  };
+  var ui = { chart:null, chartSig:'', dragging:false };
+
+  /* ---------------- small helpers ---------------- */
+  function $(id){ return document.getElementById(id); }
+  function setText(id, v){ var el = $(id); if (el) el.textContent = v; }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function escapeHTML(s){
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function parseISO(s){
+    var p = String(s).split('-');
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  }
+  function toISO(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function addYears(d, y){ return new Date(d.getFullYear() + y, d.getMonth(), d.getDate()); }
+  function addYearsFrac(d, y){ return new Date(d.getTime() + y * 365.2425 * 86400000); }
+  function fullYears(from, to){
+    var y = to.getFullYear() - from.getFullYear();
+    var m = to.getMonth() - from.getMonth();
+    if (m < 0 || (m === 0 && to.getDate() < from.getDate())) y--;
+    return y;
+  }
+  function yearsBetween(a, b){ return (b.getTime() - a.getTime()) / (365.2425 * 86400000); }
+  function hashString(str){
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function reduceMotion(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  /* ---------------- session draft storage (this session only) ---------------- */
+  function sessGet(k, d){
+    try { var v = window.sessionStorage.getItem(PREFIX + k); return v === null ? d : v; } catch (e) { return d; }
+  }
+  function sessSet(k, v){
+    try { window.sessionStorage.setItem(PREFIX + k, String(v)); } catch (e) {}
+  }
+  var saveTimers = {};
+  var pending = {};
+  function saveSoon(k, v){
+    pending[k] = v;
+    clearTimeout(saveTimers[k]);
+    saveTimers[k] = setTimeout(function(){ flushKey(k); }, 220);
+  }
+  function flushKey(k){
+    clearTimeout(saveTimers[k]);
+    if (Object.prototype.hasOwnProperty.call(pending, k)){
+      sessSet(k, pending[k]);
+      delete pending[k];
+    }
+  }
+  function saveNow(k, v){
+    delete pending[k];
+    clearTimeout(saveTimers[k]);
+    sessSet(k, v);
+  }
+  function flushAll(){
+    var keys = Object.keys(pending);
+    for (var i = 0; i < keys.length; i++) flushKey(keys[i]);
+  }
+
+  /* ---------------- profile helpers ---------------- */
+  function profileSig(){
+    return [
+      state.name.trim(), state.gender, state.birthDate,
+      state.timeUnknown ? '시간모름' : state.birthTime,
+      state.region, state.region === 'custom' ? state.regionCustom.trim() : ''
+    ].join('|');
+  }
+  function isProfileComplete(){
+    if (!state.name.trim() || !state.birthDate || !state.region) return false;
+    if (state.region === 'custom' && !state.regionCustom.trim()) return false;
+    return true;
+  }
+  function formatTime(t){
+    var p = String(t).split(':');
+    var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+    var ap = h < 12 ? '오전' : '오후';
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return ap + ' ' + hh + ':' + pad2(m);
+  }
+  function formatBirth(p){
+    var d = parseISO(p.birthDate);
+    if (isNaN(d.getTime())) return '';
+    var wd = ['일','월','화','수','목','금','토'][d.getDay()];
+    var parts = [];
+    parts.push(d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ')');
+    parts.push(p.timeUnknown || !p.birthTime ? '태어난 시간 모름' : formatTime(p.birthTime));
+    parts.push(p.region === 'custom' ? p.regionCustom.trim() : p.region);
+    if (p.gender === 'female') parts.push('여성');
+    else if (p.gender === 'male') parts.push('남성');
+    return parts.join(' · ');
+  }
+
+  /* ============================================================
+     simplified astronomy engine (low precision)
+     ============================================================ */
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function norm360(x){ x = x % 360; return x < 0 ? x + 360 : x; }
+  function julianDayKST(y, mo, d, hh, mm){
+    var ms = Date.UTC(y, mo - 1, d, hh, mm) - 9 * 3600000;
+    return ms / 86400000 + 2440587.5;
+  }
+  function keplerE(Mdeg, e){
+    var M = norm360(Mdeg) * D2R;
+    var E = M + e * Math.sin(M) * (1 + e * Math.cos(M));
+    for (var i = 0; i < 8; i++){
+      E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    }
+    return E;
+  }
+  function tropicalLongitudes(jd){
+    var T = (jd - 2451545.0) / 36525;
+    var d = jd - 2451543.5;
+    var out = {};
+    /* Sun */
+    var ws = 282.9404 + 4.70935e-5 * d;
+    var es = 0.016709 - 1.151e-9 * d;
+    var Ms = 356.0470 + 0.9856002585 * d;
+    var Es = keplerE(Ms, es);
+    var xvs = Math.cos(Es) - es, yvs = Math.sqrt(1 - es * es) * Math.sin(Es);
+    var vs = Math.atan2(yvs, xvs) * R2D;
+    var rs = Math.sqrt(xvs * xvs + yvs * yvs);
+    var sunLon = norm360(vs + ws);
+    var xs = rs * Math.cos(sunLon * D2R), ys = rs * Math.sin(sunLon * D2R);
+    out.sun = sunLon;
+    /* Planets: [N, i, w, a, e, M] — low-precision Keplerian elements */
+    var P = {
+      mercury: [48.3313 + 3.24587e-5 * d, 7.0047 + 5.00e-8 * d, 29.1241 + 1.01444e-5 * d, 0.387098, 0.205635 + 5.59e-10 * d, 168.6562 + 4.0923344368 * d],
+      venus:   [76.6799 + 2.46590e-5 * d, 3.3946 + 2.75e-8 * d, 54.8910 + 1.38374e-5 * d, 0.723330, 0.006773 - 1.302e-9 * d, 48.0052 + 1.6021302244 * d],
+      mars:    [49.5574 + 2.11081e-5 * d, 1.8497 - 1.78e-8 * d, 286.5016 + 2.92961e-5 * d, 1.523688, 0.093405 + 2.516e-9 * d, 18.6021 + 0.5240207766 * d],
+      jupiter: [100.4542 + 2.76854e-5 * d, 1.3030 - 1.557e-7 * d, 273.8777 + 1.64505e-5 * d, 5.20256, 0.048498 + 4.469e-9 * d, 19.8950 + 0.0830853001 * d],
+      saturn:  [113.6634 + 2.38980e-5 * d, 2.4886 - 1.081e-7 * d, 339.3939 + 2.97661e-5 * d, 9.55475, 0.055546 - 9.499e-9 * d, 316.9670 + 0.0334442282 * d]
+    };
+    for (var k in P){
+      var e = P[k];
+      var N = e[0] * D2R, inc = e[1] * D2R, w = e[2] * D2R, a = e[3], ec = e[4];
+      var E = keplerE(e[5], ec);
+      var xv = a * (Math.cos(E) - ec), yv = a * Math.sqrt(1 - ec * ec) * Math.sin(E);
+      var v = Math.atan2(yv, xv);
+      var r = Math.sqrt(xv * xv + yv * yv);
+      var vw = v + w;
+      var xh = r * (Math.cos(N) * Math.cos(vw) - Math.sin(N) * Math.sin(vw) * Math.cos(inc));
+      var yh = r * (Math.sin(N) * Math.cos(vw) + Math.cos(N) * Math.sin(vw) * Math.cos(inc));
+      out[k] = norm360(Math.atan2(yh + ys, xh + xs) * R2D);
+    }
+    /* Moon (low-precision series) */
+    var Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T + T * T * T / 538841 - Math.pow(T, 4) / 65194000;
+    var D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T + T * T * T / 545868 - Math.pow(T, 4) / 113065000;
+    var M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T + T * T * T / 24490000;
+    var Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T + T * T * T / 69699 - Math.pow(T, 4) / 14712000;
+    var F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T * T - T * T * T / 3526000 + Math.pow(T, 4) / 863310000;
+    var moonLon = Lp
+      + 6.289 * Math.sin(Mp * D2R) + 1.274 * Math.sin((2 * D - Mp) * D2R) + 0.658 * Math.sin(2 * D * D2R)
+      + 0.214 * Math.sin(2 * Mp * D2R) - 0.186 * Math.sin(M * D2R) - 0.114 * Math.sin(2 * F * D2R)
+      + 0.059 * Math.sin((2 * D - 2 * Mp) * D2R) + 0.057 * Math.sin((2 * D - M - Mp) * D2R)
+      + 0.053 * Math.sin((2 * D + Mp) * D2R) + 0.046 * Math.sin((2 * D - M) * D2R)
+      + 0.041 * Math.sin((M - Mp) * D2R) - 0.035 * Math.sin(D * D2R)
+      - 0.031 * Math.sin((M + Mp) * D2R) - 0.015 * Math.sin((2 * F - 2 * D) * D2R)
+      + 0.011 * Math.sin((2 * D - 4 * Mp) * D2R);
+    out.moon = norm360(moonLon);
+    /* lunar nodes (mean) */
+    var node = norm360(125.04452 - 1934.136261 * T + 0.0020708 * T * T + T * T * T / 450000);
+    out.rahu = node;
+    out.ketu = norm360(node + 180);
+    return out;
+  }
+  function ayanamsaDeg(jd){
+    return 23.853 + 0.01397 * (jd - 2451545.0) / 365.2422;
+  }
+  function ascendantTropical(jd, lat, lon){
+    var T = (jd - 2451545.0) / 36525;
+    var theta = norm360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000);
+    var lst = norm360(theta + lon) * D2R;
+    var eps = (23.4392911 - 0.0130042 * T - 1.64e-7 * T * T + 5.04e-7 * T * T * T) * D2R;
+    var phi = lat * D2R;
+    var asc = Math.atan2(Math.cos(lst), -(Math.sin(lst) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps))) * R2D;
+    return norm360(asc);
+  }
+
+  /* ---------------- chart engine ---------------- */
+  function buildCurves(periods, seed){
+    var domains = ['all', 'love', 'wealth'];
+    var out = {};
+    for (var di = 0; di < domains.length; di++){
+      var dom = domains[di];
+      var pts = [];
+      var phaseA = ((seed >>> ((di * 5 + 2) % 24)) % 628) / 100;
+      var phaseB = ((seed >>> ((di * 7 + 9) % 24)) % 628) / 100;
+      for (var x = 0; x <= 100; x++){
+        var num = 0, den = 0;
+        for (var i = 0; i < periods.length; i++){
+          var P = periods[i];
+          if (P.startAge >= 100) continue;
+          var s = Math.max(0, P.startAge);
+          var e = Math.min(100, P.endAge);
+          if (e <= 0 || e <= s) continue;
+          var c = (s + e) / 2;
+          var sig = Math.max(2.6, Math.max(e - s, 1.5) * 0.46);
+          var w = Math.exp(-0.5 * Math.pow((x - c) / sig, 2));
+          num += w * P.meta.scores[dom];
+          den += w;
+        }
+        var base = den > 0.0001 ? num / den : 55;
+        var wob = 1.8 * Math.sin(x / 2.7 + phaseA) + 0.9 * Math.sin(x / 5.3 + phaseB);
+        var v = base + wob * Math.min(1, den);
+        v = Math.max(14, Math.min(96, v));
+        pts.push(Math.round(v * 10) / 10);
+      }
+      out[dom] = pts;
+    }
+    return out;
+  }
+  function valueAt(arr, age){
+    var a = Math.max(0, Math.min(100, age));
+    var i = Math.floor(a);
+    var f = a - i;
+    var v0 = arr[i];
+    var v1 = arr[Math.min(100, i + 1)];
+    return v0 + (v1 - v0) * f;
+  }
+  function buildChart(p){
+    var birth = parseISO(p.birthDate);
+    var hh = 12, mm = 0;
+    if (!p.timeUnknown && p.birthTime){
+      var tp = String(p.birthTime).split(':');
+      hh = parseInt(tp[0], 10) || 0;
+      mm = parseInt(tp[1], 10) || 0;
+    }
+    var geo = p.region === 'custom' ? DEFAULT_GEO : (CITIES[p.region] || DEFAULT_GEO);
+    var jd = julianDayKST(birth.getFullYear(), birth.getMonth() + 1, birth.getDate(), hh, mm);
+    var ayan = ayanamsaDeg(jd);
+    var trop = tropicalLongitudes(jd);
+    var sid = {};
+    for (var k in trop) sid[k] = norm360(trop[k] - ayan);
+    var ascSid = norm360(ascendantTropical(jd, geo.lat, geo.lon) - ayan);
+    var lagnaSign, lagnaText;
+    if (p.timeUnknown){
+      lagnaSign = Math.floor(sid.moon / 30) % 12;
+      lagnaText = '달자리 라그나 · 참고';
+    } else {
+      lagnaSign = Math.floor(ascSid / 30) % 12;
+      lagnaText = SIGN_KO[lagnaSign] + ' 라그나';
+    }
+    var planets = [];
+    for (var i = 0; i < PLANET_ORDER.length; i++){
+      var key = PLANET_ORDER[i];
+      var sign = Math.floor(sid[key] / 30) % 12;
+      var hIdx = ((sign - lagnaSign) % 12 + 12) % 12;
+      planets.push({ key:key, ko:PLANET_KO[key], sign:sign, house:hIdx + 1, deg:sid[key] - sign * 30 });
+    }
+    /* Vimshottari maha dasha from the Moon's nakshatra */
+    var nakLen = 360 / 27;
+    var nk = Math.floor(sid.moon / nakLen) % 27;
+    var frac = (sid.moon - nk * nakLen) / nakLen;
+    var startIdx = nk % 9;
+    var raw = [];
+    var cursor = new Date(birth.getTime());
+    for (var q = 0; q < 9; q++){
+      var lord = VIM[(startIdx + q) % 9];
+      var end = q === 0 ? addYearsFrac(cursor, lord.years * (1 - frac)) : addYears(cursor, lord.years);
+      raw.push({ key:lord.key, start:new Date(cursor.getTime()), end:end });
+      cursor = end;
+    }
+    var periods = [];
+    for (var n = 0; n < raw.length; n++){
+      var r = raw[n];
+      periods.push({
+        i:n, key:r.key, meta:LORD[r.key], start:r.start, end:r.end,
+        startAge:Math.max(0, yearsBetween(birth, r.start)),
+        endAge:yearsBetween(birth, r.end),
+        startAgeInt:Math.max(0, fullYears(birth, r.start)),
+        endAgeInt:Math.max(0, fullYears(birth, r.end))
+      });
+    }
+    var cur = 0;
+    for (var c = 0; c < periods.length; c++){
+      if (TODAY.getTime() >= periods[c].start.getTime() && TODAY.getTime() < periods[c].end.getTime()){ cur = c; break; }
+      if (TODAY.getTime() >= periods[c].end.getTime()) cur = c;
+    }
+    var seed = hashString([p.birthDate, p.timeUnknown ? '시간모름' : p.birthTime, p.region === 'custom' ? p.regionCustom.trim() : p.region].join('|'));
+    return {
+      birth:birth, jd:jd, ayan:ayan, lagnaSign:lagnaSign, lagnaText:lagnaText, timeUnknown:!!p.timeUnknown,
+      ascSid:ascSid, planets:planets, nakshatra:nk, seed:seed, periods:periods, cur:cur,
+      ageExact:Math.max(0, yearsBetween(birth, TODAY)),
+      ageInt:Math.max(0, fullYears(birth, TODAY)),
+      curves:buildCurves(periods, seed)
+    };
+  }
+  function getChart(){
+    var sig = profileSig();
+    if (!ui.chart || ui.chartSig !== sig){
+      ui.chart = buildChart(state);
+      ui.chartSig = sig;
+    }
+    return ui.chart;
+  }
+  function yearRange(P){
+    if (P.i === 8) return P.start.getFullYear() + '~';
+    return P.start.getFullYear() + '~' + P.end.getFullYear();
+  }
+  function periodAtAge(chart, age){
+    var ps = chart.periods, last = 0;
+    for (var i = 0; i < ps.length; i++){
+      if (age >= ps[i].startAge && age < ps[i].endAge) return ps[i];
+      if (age >= ps[i].endAge) last = i;
+    }
+    return ps[last];
+  }
+  function scoreWord(v){
+    if (v >= 80) return '맑음';
+    if (v >= 66) return '대체로 맑음';
+    if (v >= 52) return '구름 조금';
+    if (v >= 40) return '흐림';
+    return '비';
+  }
+  function badgesHTML(chart){
+    var P = chart.periods[chart.cur];
+    return '<span class="badge badge-burgundy">만 ' + chart.ageInt + '세 · ' + P.meta.ko + ' 대운</span>' +
+      '<span class="badge badge-gold">' + escapeHTML(chart.lagnaText) + '</span>';
+  }
+  function houseItems(chart){
+    var arr = [];
+    for (var i = 0; i < 12; i++) arr.push([]);
+    arr[0].push({ key:'asc', ko:chart.timeUnknown ? 'ASC*' : 'ASC' });
+    for (var j = 0; j < chart.planets.length; j++){
+      var p = chart.planets[j];
+      arr[p.house - 1].push({ key:p.key, ko:p.ko });
+    }
+    return arr;
+  }
+
+  /* ---------------- graph svg ---------------- */
+  function gx(age){ return GEO.PL + Math.max(0, Math.min(100, age)) / 100 * (GEO.PR - GEO.PL); }
+  function gy(v){ return GEO.PB - Math.max(0, Math.min(100, v)) / 100 * (GEO.PB - GEO.PT); }
+  function nf(n){ return Math.round(n * 10) / 10; }
+  function curvePath(arr){
+    var d = '';
+    for (var x = 0; x < arr.length; x++){
+      d += (x === 0 ? 'M' : ' L') + nf(gx(x)) + ' ' + nf(gy(arr[x]));
+    }
+    return d;
+  }
+  function txWidth(str, fs){
+    var w = 0;
+    for (var i = 0; i < str.length; i++){
+      var c = str.charCodeAt(i);
+      if (c === 32) w += fs * 0.32;
+      else if (c >= 0x3131 && c <= 0xD7A3) w += fs * 0.98;
+      else if (c >= 48 && c <= 57) w += fs * 0.62;
+      else if (c >= 65 && c <= 90) w += fs * 0.68;
+      else w += fs * 0.56;
+    }
+    return w;
+  }
+  function fitBandLabel(name, bw){
+    if (bw >= name.length * 11.5 + 5) return name;
+    if (bw >= 10.8) return name.charAt(0);
+    return '';
+  }
+  function buildGraphSVG(chart, opts){
+    opts = opts || {};
+    var prefix = opts.prefix || 'g';
+    var doms = ['wealth', 'love', 'all'];
+    var s = '', k, P;
+
+    s += '<defs>';
+    for (k = 0; k < doms.length; k++){
+      s += '<linearGradient id="' + prefix + '-grad-' + doms[k] + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + CURVE_COLOR[doms[k]] + '" stop-opacity="0.22"/>' +
+        '<stop offset="1" stop-color="' + CURVE_COLOR[doms[k]] + '" stop-opacity="0"/></linearGradient>';
+    }
+    s += '</defs>';
+
+    /* soft dasha tints across the plot */
+    for (k = 0; k < chart.periods.length; k++){
+      P = chart.periods[k];
+      if (P.startAge >= 100 || P.endAge <= 0) continue;
+      var pa0 = Math.max(0, P.startAge), pa1 = Math.min(100, P.endAge);
+      var pxs = gx(pa0), pws = Math.max(0.8, gx(pa1) - pxs);
+      s += '<rect x="' + nf(pxs) + '" y="' + GEO.PT + '" width="' + nf(pws) + '" height="' + (GEO.PB - GEO.PT) + '" fill="' + P.meta.tint + '" opacity="0.05" pointer-events="none"/>';
+    }
+
+    /* grid + y labels + x axis */
+    s += '<g pointer-events="none">';
+    var gridVals = [20, 40, 60, 80, 100];
+    for (k = 0; k < gridVals.length; k++){
+      var gvy = gy(gridVals[k]);
+      s += '<line x1="' + GEO.PL + '" y1="' + nf(gvy) + '" x2="' + GEO.PR + '" y2="' + nf(gvy) + '" stroke="#C9A45C" stroke-width=".6" stroke-dasharray="2 4" opacity="' + (gridVals[k] === 100 ? '.5' : '.36') + '"/>';
+      s += '<text x="' + (GEO.PL - 6) + '" y="' + nf(gvy + 3.4) + '" text-anchor="end" font-size="10" font-weight="600" fill="#6D5E57">' + gridVals[k] + '</text>';
+    }
+    s += '<line x1="' + GEO.PL + '" y1="' + GEO.PB + '" x2="' + GEO.PR + '" y2="' + GEO.PB + '" stroke="#A8833D" stroke-width=".8" opacity=".6"/>';
+    var ticks = [0, 20, 40, 60, 80, 100];
+    for (k = 0; k < ticks.length; k++){
+      var tx = gx(ticks[k]);
+      var anchor = ticks[k] === 0 ? 'start' : (ticks[k] === 100 ? 'end' : 'middle');
+      s += '<line x1="' + nf(tx) + '" y1="' + GEO.PB + '" x2="' + nf(tx) + '" y2="' + (GEO.PB + 4) + '" stroke="#A8833D" stroke-width=".7" opacity=".6"/>';
+      s += '<text x="' + nf(tx) + '" y="' + (GEO.PB + 17) + '" text-anchor="' + anchor + '" font-size="11" font-weight="600" fill="#6D5E57">' + ticks[k] + '세</text>';
+    }
+    s += '</g>';
+
+    /* dasha band strip (9 periods, not clickable here) */
+    for (k = 0; k < chart.periods.length; k++){
+      P = chart.periods[k];
+      if (P.startAge >= 100 || P.endAge <= 0) continue;
+      var b0 = Math.max(0, P.startAge), b1 = Math.min(100, P.endAge);
+      var bx = gx(b0), bw = Math.max(1.6, gx(b1) - bx);
+      var isCur = P.i === chart.cur;
+      var label = fitBandLabel(P.meta.ko, bw);
+      var fillOp = isCur ? '0.24' : '0.12';
+      var strokeOp = isCur ? '.8' : '.4';
+      var strokeW = isCur ? '1.1' : '.7';
+      s += '<g class="band' + (isCur ? ' current' : '') + '" pointer-events="none">';
+      s += '<rect x="' + nf(bx) + '" y="' + GEO.BAND_Y + '" width="' + nf(bw) + '" height="' + GEO.BAND_H + '" rx="5" fill="' + P.meta.tint + '" fill-opacity="' + fillOp + '" stroke="#C9A45C" stroke-opacity="' + strokeOp + '" stroke-width="' + strokeW + '"/>';
+      if (label) s += '<text x="' + nf(bx + bw / 2) + '" y="27" text-anchor="middle" font-size="' + (label.length > 1 ? 11 : 11.5) + '" font-weight="700" fill="#231A18">' + label + '</text>';
+      s += '</g>';
+    }
+
+    /* areas then curves */
+    for (k = 0; k < doms.length; k++){
+      var dk = doms[k];
+      s += '<path class="area area-' + dk + ' dom-' + dk + '" d="' + curvePath(chart.curves[dk]) + ' L ' + nf(gx(100)) + ' ' + GEO.PB + ' L ' + nf(gx(0)) + ' ' + GEO.PB + ' Z" fill="url(#' + prefix + '-grad-' + dk + ')" pointer-events="none"/>';
+    }
+    for (k = 0; k < doms.length; k++){
+      var dk2 = doms[k];
+      s += '<path class="curve curve-' + dk2 + ' dom-' + dk2 + '" d="' + curvePath(chart.curves[dk2]) + '" stroke="' + CURVE_COLOR[dk2] + '" pointer-events="none"/>';
+    }
+
+    /* explore crosshair + dots (shown while touching / dragging) */
+    s += '<g class="explore" id="' + prefix + '-explore" opacity="0" pointer-events="none">';
+    s += '<line id="' + prefix + '-ex-line" x1="' + GEO.PL + '" y1="' + GEO.PT + '" x2="' + GEO.PL + '" y2="' + GEO.PB + '" stroke="#231A18" stroke-width="1" stroke-dasharray="2 3" opacity=".55"/>';
+    for (k = 0; k < doms.length; k++){
+      var dk3 = doms[k];
+      s += '<circle class="ex-dot ex-dot-' + dk3 + ' dom-' + dk3 + '" data-dom="' + dk3 + '" cx="' + GEO.PL + '" cy="' + GEO.PB + '" r="3.4" fill="' + CURVE_COLOR[dk3] + '" stroke="#FAF5EB" stroke-width="1.4"/>';
+    }
+    s += '</g>';
+
+    /* current-age marker */
+    var cAge = Math.max(0, Math.min(100, chart.ageExact));
+    var cx = gx(cAge);
+    s += '<line class="now-line" x1="' + nf(cx) + '" y1="' + (GEO.PT - 4) + '" x2="' + nf(cx) + '" y2="' + GEO.PB + '" stroke="#6B2130" stroke-width="1.3" stroke-dasharray="3 3" pointer-events="none"/>';
+    for (k = 0; k < doms.length; k++){
+      var dk4 = doms[k];
+      var nv = valueAt(chart.curves[dk4], cAge);
+      s += '<circle class="now-dot now-dot-' + dk4 + ' dom-' + dk4 + '" cx="' + nf(cx) + '" cy="' + nf(gy(nv)) + '" r="3.8" fill="' + CURVE_COLOR[dk4] + '" stroke="#FAF5EB" stroke-width="1.6" pointer-events="none"/>';
+    }
+    var pillText = '★ 지금 ' + chart.ageInt + '세';
+    var pw = Math.ceil(txWidth(pillText, 10.5) + 16);
+    var px = Math.max(4, Math.min(GEO.W - pw - 4, cx - pw / 2));
+    var py = 48;
+    s += '<g class="now-pill" pointer-events="none">';
+    s += '<path d="M' + nf(cx - 4) + ' ' + (py + 17.5) + ' L' + nf(cx) + ' ' + (py + 22.5) + ' L' + nf(cx + 4) + ' ' + (py + 17.5) + ' Z" fill="#4A1922"/>';
+    s += '<rect x="' + nf(px) + '" y="' + py + '" width="' + nf(pw) + '" height="18" rx="9" fill="#4A1922" stroke="#C9A45C" stroke-width=".8"/>';
+    s += '<text x="' + nf(px + pw / 2) + '" y="' + (py + 12.4) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FAF5EB">' + pillText + '</text></g>';
+
+    /* floating tooltip (filled while touching / dragging) */
+    s += '<g class="g-tip" id="' + prefix + '-tip" opacity="0" pointer-events="none">';
+    s += '<rect id="' + prefix + '-tip-bg" x="0" y="0" width="120" height="60" rx="8" fill="#FFFDF7" stroke="#C9A45C" stroke-width="1"/>';
+    s += '<text id="' + prefix + '-tip-h" x="0" y="0" font-size="11.5" font-weight="800" fill="#4A1922"></text>';
+    for (k = 0; k < 3; k++){
+      s += '<circle id="' + prefix + '-tip-d' + k + '" cx="0" cy="0" r="3" fill="#2B6A58" display="none"/>';
+      s += '<text id="' + prefix + '-tip-l' + k + '" x="0" y="0" font-size="10.5" font-weight="700" fill="#231A18" display="none"></text>';
+    }
+    s += '</g>';
+
+    return s;
+  }
+
+  /* ---------------- graph interaction ---------------- */
+  function domsVisible(){
+    var arr = [];
+    for (var i = 0; i < DOMS.length; i++) if (state.doms[DOMS[i]]) arr.push(DOMS[i]);
+    return arr;
+  }
+  function resetReadout(){
+    var el = $('graphReadout');
+    if (!el) return;
+    var vis = domsVisible();
+    var names = [];
+    for (var i = 0; i < vis.length; i++) names.push(DOM_KO[vis[i]]);
+    el.innerHTML = '그래프를 누르거나 좌우로 드래그해 나이별 <b>' + names.join(' · ') + '</b> 날씨를 확인해 보세요.';
+  }
+  function hideTip(){
+    var explore = $('fg-explore');
+    if (explore) explore.setAttribute('opacity', '0');
+    var tip = $('fg-tip');
+    if (tip) tip.setAttribute('opacity', '0');
+    resetReadout();
+  }
+  function setupGraph(){
+    var svg = $('graphSvg');
+    if (!svg) return;
+    function ageFrom(ev){
+      var r = svg.getBoundingClientRect();
+      if (!r.width) return null;
+      var vx = (ev.clientX - r.left) / r.width * GEO.W;
+      return Math.max(0, Math.min(100, (vx - GEO.PL) / (GEO.PR - GEO.PL) * 100));
+    }
+    function update(ev){
+      var chart = getChart();
+      if (!chart) return;
+      var age = ageFrom(ev);
+      if (age === null) return;
+      var ageR = Math.min(100, Math.round(age));
+      var x = gx(age);
+      var P = periodAtAge(chart, age);
+      var explore = $('fg-explore'), line = $('fg-ex-line');
+      if (!explore || !line) return;
+      explore.setAttribute('opacity', '1');
+      line.setAttribute('x1', nf(x));
+      line.setAttribute('x2', nf(x));
+      var dots = svg.querySelectorAll('.ex-dot');
+      for (var i = 0; i < dots.length; i++){
+        var dom = dots[i].getAttribute('data-dom');
+        dots[i].setAttribute('cx', nf(x));
+        dots[i].setAttribute('cy', nf(gy(valueAt(chart.curves[dom], age))));
+      }
+      var vis = domsVisible();
+      var head = '만 ' + ageR + '세 · ' + P.meta.ko + ' 대운';
+      var lines = [];
+      for (var v = 0; v < vis.length; v++){
+        var d = vis[v];
+        var val = Math.round(valueAt(chart.curves[d], age));
+        lines.push({ dom:d, val:val, text:DOM_KO[d] + ' ' + val + ' · ' + scoreWord(val) });
+      }
+      /* tooltip box */
+      var fsH = 11.5, fsL = 10.5, lineH = 14;
+      var w = txWidth(head, fsH);
+      for (var l = 0; l < lines.length; l++) w = Math.max(w, txWidth(lines[l].text, fsL) + 12);
+      w = Math.ceil(w + 18); if (w < 96) w = 96;
+      var h = 9 + 15 + lines.length * lineH + 5;
+      var tx = (x < 180) ? x + 9 : x - w - 9;
+      if (tx < 4) tx = 4;
+      if (tx + w > 356) tx = 356 - w;
+      var ty = GEO.PT + 5;
+      var tip = $('fg-tip');
+      if (tip) tip.setAttribute('opacity', '1');
+      var bg = $('fg-tip-bg');
+      if (bg){
+        bg.setAttribute('x', nf(tx)); bg.setAttribute('y', nf(ty));
+        bg.setAttribute('width', nf(w)); bg.setAttribute('height', nf(h));
+      }
+      var th = $('fg-tip-h');
+      if (th){ th.setAttribute('x', nf(tx + 9)); th.setAttribute('y', nf(ty + 16)); th.textContent = head; }
+      for (var q = 0; q < 3; q++){
+        var dot = $('fg-tip-d' + q), tt = $('fg-tip-l' + q);
+        if (!dot || !tt) continue;
+        if (q < lines.length){
+          var yy = ty + 30 + q * lineH;
+          dot.setAttribute('display', 'inline'); tt.setAttribute('display', 'inline');
+          dot.setAttribute('cx', nf(tx + 12)); dot.setAttribute('cy', nf(yy - 3.5)); dot.setAttribute('fill', CURVE_COLOR[lines[q].dom]);
+          tt.setAttribute('x', nf(tx + 20)); tt.setAttribute('y', nf(yy)); tt.textContent = lines[q].text;
+        } else {
+          dot.setAttribute('display', 'none'); tt.setAttribute('display', 'none');
+        }
+      }
+      /* readout line (screen-reader friendly summary) */
+      var readout = $('graphReadout');
+      if (readout){
+        var html = '<b>만 ' + ageR + '세</b> · ' + P.meta.ko + ' 대운';
+        for (var r = 0; r < lines.length; r++){
+          html += (r === 0 ? ' — ' : ' · ') + DOM_KO[lines[r].dom] + ' <b>' + lines[r].val + '</b>';
+        }
+        readout.innerHTML = html;
+      }
+    }
+    svg.addEventListener('pointerdown', function(ev){
+      ui.dragging = true;
+      try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+      update(ev);
+    });
+    svg.addEventListener('pointermove', function(ev){
+      if (ev.pointerType === 'mouse' || ui.dragging) update(ev);
+    });
+    svg.addEventListener('pointerup', function(ev){
+      ui.dragging = false;
+      try { svg.releasePointerCapture(ev.pointerId); } catch (e) {}
+    });
+    svg.addEventListener('pointercancel', function(){ ui.dragging = false; });
+    svg.addEventListener('pointerleave', function(ev){
+      if (ev.pointerType && ev.pointerType !== 'mouse') return;
+      if (ui.dragging) return;
+      hideTip();
+    });
+    var legs = document.querySelectorAll('#graphLegend .legend-item');
+    for (var i = 0; i < legs.length; i++){
+      legs[i].addEventListener('click', function(){
+        var d = this.getAttribute('data-dom');
+        if (state.doms[d]){
+          var others = 0;
+          for (var j = 0; j < DOMS.length; j++) if (DOMS[j] !== d && state.doms[DOMS[j]]) others++;
+          if (others === 0){ showToast('곡선은 하나 이상 켜 두어야 해요.'); return; }
+          state.doms[d] = false;
+        } else {
+          state.doms[d] = true;
+        }
+        applyDomToggles();
+        hideTip();
+      });
+    }
+  }
+  function applyDomToggles(){
+    var svg = $('graphSvg');
+    if (!svg) return;
+    var off = [];
+    for (var i = 0; i < DOMS.length; i++) if (!state.doms[DOMS[i]]) off.push(DOMS[i]);
+    svg.setAttribute('data-off', off.join(' '));
+    var btns = document.querySelectorAll('#graphLegend .legend-item');
+    for (var b = 0; b < btns.length; b++){
+      var d = btns[b].getAttribute('data-dom');
+      var on = !!state.doms[d];
+      btns[b].classList.toggle('active', on);
+      btns[b].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  /* ---------------- 12-house North Indian chart ---------------- */
+  var HOUSE_PATH = [
+    'M180 8 L266 94 L180 180 L94 94 Z',
+    'M8 8 L180 8 L94 94 Z',
+    'M8 8 L94 94 L8 180 Z',
+    'M8 180 L94 94 L180 180 L94 266 Z',
+    'M8 180 L94 266 L8 352 Z',
+    'M8 352 L94 266 L180 352 Z',
+    'M180 352 L94 266 L180 180 L266 266 Z',
+    'M180 352 L266 266 L352 352 Z',
+    'M352 352 L266 266 L352 180 Z',
+    'M352 180 L266 94 L180 180 L266 266 Z',
+    'M352 180 L266 94 L352 8 Z',
+    'M352 8 L266 94 L180 8 Z'
+  ];
+
+  function layQuadTop(n){
+    var cols3 = [146, 180, 214], cols2 = [163, 197], col1 = [180];
+    var rowCount = n <= 3 ? 1 : (n <= 6 ? 2 : 3);
+    var rowsY = rowCount === 1 ? [96] : (rowCount === 2 ? [84, 110] : [72, 96, 120]);
+    var slots = [], remaining = n, r = 0;
+    while (remaining > 0 && r < rowCount){
+      var cnt = Math.min(3, remaining);
+      var xs = cnt === 3 ? cols3 : (cnt === 2 ? cols2 : col1);
+      for (var i = 0; i < cnt; i++) slots.push([xs[i], rowsY[r]]);
+      remaining -= cnt; r++;
+    }
+    return { head:[180, 50], hfs:9.5, fs: n > 6 ? 12 : 13, slots:slots, more: remaining > 0 ? [180, 136] : null };
+  }
+  function layQuadLeft(n){
+    var cols3 = [60, 94, 128], cols2 = [77, 111], col1 = [94];
+    var rowCount = n <= 3 ? 1 : (n <= 6 ? 2 : 3);
+    var rowsY = rowCount === 1 ? [180] : (rowCount === 2 ? [160, 200] : [156, 180, 204]);
+    var slots = [], remaining = n, r = 0;
+    while (remaining > 0 && r < rowCount){
+      var cnt = Math.min(3, remaining);
+      var xs = cnt === 3 ? cols3 : (cnt === 2 ? cols2 : col1);
+      for (var i = 0; i < cnt; i++) slots.push([xs[i], rowsY[r]]);
+      remaining -= cnt; r++;
+    }
+    return { head:[94, 132], hfs:9.5, fs: n > 6 ? 12 : 13, slots:slots, more: remaining > 0 ? [94, 222] : null };
+  }
+  function layCorner(n){
+    if (n <= 1) return { head:[94, 34], hfs:9.5, fs:13, slots: n === 1 ? [[94, 56]] : [], more:null };
+    if (n === 2) return { head:[94, 34], hfs:9.5, fs:13, slots: [[80, 56], [108, 56]], more:null };
+    if (n === 3) return { head:[94, 30], hfs:9.5, fs:12, slots: [[66, 50], [94, 50], [122, 50]], more:null };
+    if (n === 4) return { head:[94, 28], hfs:9.5, fs:11.5, slots: [[66, 46], [94, 46], [122, 46], [94, 68]], more:null };
+    return { head:[94, 26], hfs:9.5, fs:11.5, slots: [[66, 44], [94, 44], [122, 44], [82, 66], [106, 66]], more: n > 5 ? [94, 84] : null };
+  }
+  function laySide(n){
+    var ys;
+    if (n <= 1) ys = [108];
+    else if (n === 2) ys = [94, 120];
+    else if (n === 3) ys = [86, 108, 130];
+    else if (n === 4) ys = [84, 102, 120, 138];
+    else if (n === 5) ys = [82, 97, 112, 127, 142];
+    else ys = [78, 92, 106, 120, 134];
+    var slots = [];
+    var cnt = Math.min(n, 5);
+    for (var i = 0; i < cnt; i++) slots.push([29, ys[i]]);
+    return { head:[32, 64], hfs:9, fs: n >= 5 ? 11.5 : 12.5, slots:slots, more: n > 5 ? [22, 150] : null };
+  }
+  function houseLayout(idx, n){
+    var fx = false, fy = false, L;
+    if (idx === 0){ L = layQuadTop(n); }
+    else if (idx === 6){ L = layQuadTop(n); fy = true; }
+    else if (idx === 3){ L = layQuadLeft(n); }
+    else if (idx === 9){ L = layQuadLeft(n); fx = true; }
+    else if (idx === 1){ L = layCorner(n); }
+    else if (idx === 11){ L = layCorner(n); fx = true; }
+    else if (idx === 5){ L = layCorner(n); fy = true; }
+    else if (idx === 7){ L = layCorner(n); fx = true; fy = true; }
+    else if (idx === 2){ L = laySide(n); }
+    else if (idx === 10){ L = laySide(n); fx = true; }
+    else if (idx === 4){ L = laySide(n); fy = true; }
+    else { L = laySide(n); fx = true; fy = true; }
+    function pt(p){ return [fx ? 360 - p[0] : p[0], fy ? 360 - p[1] : p[1]]; }
+    var slots = [];
+    for (var i = 0; i < L.slots.length; i++) slots.push(pt(L.slots[i]));
+    return { head:pt(L.head), slots:slots, more: L.more ? pt(L.more) : null, fs:L.fs, hfs:L.hfs };
+  }
+  function buildHouseChartSVG(chart){
+    var items = houseItems(chart);
+    var nowKey = chart.periods[chart.cur].key;
+    var lordHouse = 0;
+    for (var i = 0; i < chart.planets.length; i++) if (chart.planets[i].key === nowKey) lordHouse = chart.planets[i].house - 1;
+    var s = '';
+    s += '<rect x="4" y="4" width="352" height="352" rx="12" fill="#FAF5EB" stroke="#C9A45C" stroke-opacity=".35" stroke-width="1"/>';
+    /* soft washes: lagna house (emerald) and the current dasha lord's house (gold) */
+    s += '<path d="' + HOUSE_PATH[0] + '" fill="#2B6A58" opacity=".06"/>';
+    if (lordHouse !== 0) s += '<path d="' + HOUSE_PATH[lordHouse] + '" fill="#C9A45C" opacity=".13"/>';
+    s += '<g fill="none" stroke="#C9A45C" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">' +
+      '<rect x="8" y="8" width="344" height="344" rx="2" stroke-width="1.7"/>' +
+      '<path d="M8 8 L352 352 M352 8 L8 352" stroke-opacity=".8"/>' +
+      '<path d="M180 8 L352 180 L180 352 L8 180 Z"/>' +
+      '</g>';
+    s += '<g fill="#C9A45C"><circle cx="180" cy="8" r="2.2"/><circle cx="352" cy="180" r="2.2"/><circle cx="180" cy="352" r="2.2"/><circle cx="8" cy="180" r="2.2"/></g>';
+    for (var h = 0; h < 12; h++){
+      var list = items[h];
+      var L = houseLayout(h, list.length);
+      var sign = (chart.lagnaSign + h) % 12;
+      s += '<text x="' + nf(L.head[0]) + '" y="' + nf(L.head[1]) + '" text-anchor="middle" font-size="' + L.hfs + '" font-weight="700">' +
+        '<tspan fill="#4A1922">' + (h + 1) + 'H</tspan>' +
+        '<tspan fill="#2B6A58" font-weight="600"> · ' + SIGN_SHORT[sign] + '</tspan></text>';
+      for (var p = 0; p < list.length && p < L.slots.length; p++){
+        var it = list[p];
+        var x = L.slots[p][0], y = L.slots[p][1];
+        var isAsc = it.key === 'asc';
+        var isNow = it.key === nowKey;
+        var fs = L.fs;
+        if (isAsc){
+          s += '<text x="' + nf(x) + '" y="' + nf(y) + '" text-anchor="middle" font-size="' + (fs - 1) + '" font-weight="800" fill="#2B6A58" letter-spacing=".02em">' + it.ko + '</text>';
+        } else {
+          if (isNow){
+            var hw = txWidth(it.ko, fs) / 2 + 5;
+            s += '<rect x="' + nf(x - hw) + '" y="' + nf(y - fs + 1) + '" width="' + nf(hw * 2) + '" height="' + nf(fs + 4) + '" rx="6" fill="#C9A45C" fill-opacity=".32"/>';
+          }
+          s += '<text x="' + nf(x) + '" y="' + nf(y) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (isNow ? '800' : '700') + '" fill="' + (isNow ? '#4A1922' : '#231A18') + '">' + it.ko + '</text>';
+        }
+      }
+      if (L.more && list.length > L.slots.length){
+        s += '<text x="' + nf(L.more[0]) + '" y="' + nf(L.more[1]) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#6D5E57">+' + (list.length - L.slots.length) + '</text>';
+      }
+    }
+    return s;
+  }
+  function buildHouseTableHTML(chart){
+    var items = houseItems(chart);
+    var nowKey = chart.periods[chart.cur].key;
+    var h = '';
+    for (var i = 0; i < 12; i++){
+      var sign = (chart.lagnaSign + i) % 12;
+      var cell = '';
+      if (!items[i].length){
+        cell = '<span class="ht-empty">—</span>';
+      } else {
+        for (var j = 0; j < items[i].length; j++){
+          var it = items[i][j];
+          var cls = it.key === 'asc' ? 'p-chip p-asc' : (it.key === nowKey ? 'p-chip p-now' : 'p-chip');
+          cell += '<span class="' + cls + '">' + escapeHTML(it.ko) + '</span> ';
+        }
+      }
+      h += '<tr' + (i === 0 ? ' class="is-asc"' : '') + '>' +
+        '<td class="ht-h">' + (i + 1) + 'H</td>' +
+        '<td class="ht-area">' + HOUSE_AREA[i] + '</td>' +
+        '<td class="ht-sign">' + SIGN_KO[sign] + '</td>' +
+        '<td class="ht-planets">' + cell + '</td>' +
+        '</tr>';
+    }
+    return h;
+  }
+  function houseAriaLabel(chart){
+    var items = houseItems(chart);
+    var parts = [];
+    for (var i = 0; i < 12; i++){
+      var sign = (chart.lagnaSign + i) % 12;
+      var names = [];
+      for (var j = 0; j < items[i].length; j++) names.push(items[i][j].ko);
+      parts.push((i + 1) + '하우스 ' + SIGN_KO[sign] + ' ' + (names.length ? names.join(', ') : '비어 있음'));
+    }
+    return '12하우스 북인도식 출생 차트. ' + chart.lagnaText + '. ' + parts.join('. ');
+  }
+
+  /* ---------------- render: screen 3 ---------------- */
+  function renderResult(chart, profile){
+    var P = chart.periods[chart.cur];
+    setText('resName', profile.name.trim() + '님의 Dasha Graph');
+    setText('resBirth', formatBirth(profile));
+    $('resBadges').innerHTML = badgesHTML(chart);
+
+    $('graphSvg').innerHTML = buildGraphSVG(chart, { prefix:'fg' });
+    $('graphSvg').setAttribute('aria-label', '0세부터 100세까지의 전체·애정·재물 대운 날씨 그래프. 지금 만 ' + chart.ageInt + '세, ' + P.meta.ko + ' 대운.');
+    applyDomToggles();
+    hideTip();
+
+    $('timeUnknownChartNote').hidden = !profile.timeUnknown;
+    $('houseChartSvg').innerHTML = buildHouseChartSVG(chart);
+    $('houseChartSvg').setAttribute('aria-label', houseAriaLabel(chart));
+    $('houseTableBody').innerHTML = buildHouseTableHTML(chart);
+  }
+
+  /* ---------------- share link (#p= payload) ---------------- */
+  function b64urlEncode(str){
+    var bytes = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function(m, p1){
+      return String.fromCharCode(parseInt(p1, 16));
+    });
+    return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64urlDecode(s){
+    var b = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    var bin = atob(b);
+    var pct = '';
+    for (var i = 0; i < bin.length; i++){
+      var h = bin.charCodeAt(i).toString(16);
+      pct += '%' + (h.length < 2 ? '0' : '') + h;
+    }
+    return decodeURIComponent(pct);
+  }
+  function encodeProfile(p){
+    var payload = {
+      v:1, n:p.name.trim(), g:p.gender, d:p.birthDate,
+      t:p.timeUnknown ? '' : p.birthTime, u:p.timeUnknown ? 1 : 0,
+      r:p.region, c:p.region === 'custom' ? p.regionCustom.trim() : ''
+    };
+    return b64urlEncode(JSON.stringify(payload));
+  }
+  function decodeProfile(str){
+    try {
+      var o = JSON.parse(b64urlDecode(str));
+      if (!o || typeof o !== 'object') return null;
+      var name = String(o.n == null ? '' : o.n).replace(/\s+/g, ' ').trim().slice(0, 20);
+      var gender = (o.g === 'female' || o.g === 'male') ? o.g : 'none';
+      var d = String(o.d || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+      var dd = parseISO(d);
+      if (isNaN(dd.getTime()) || dd.getTime() > TODAY.getTime() || dd.getFullYear() < 1900) return null;
+      var u = !!o.u;
+      var t = String(o.t || '');
+      if (!u && !/^\d{2}:\d{2}$/.test(t)) return null;
+      var r = String(o.r || '');
+      var c = String(o.c || '').slice(0, 24).trim();
+      if (r !== 'custom' && !Object.prototype.hasOwnProperty.call(CITIES, r)) return null;
+      if (r === 'custom' && !c) return null;
+      if (!name) return null;
+      return { name:name, gender:gender, birthDate:d, birthTime:u ? '' : t, timeUnknown:u, region:r, regionCustom:r === 'custom' ? c : '' };
+    } catch (e) { return null; }
+  }
+  function readHashProfile(){
+    var h = String(window.location.hash || '');
+    if (h.indexOf('#p=') !== 0) return null;
+    return decodeProfile(h.slice(3));
+  }
+  function applyProfile(p){
+    state.name = p.name;
+    state.gender = p.gender;
+    state.birthDate = p.birthDate;
+    state.birthTime = p.birthTime;
+    state.timeUnknown = p.timeUnknown;
+    state.region = p.region;
+    state.regionCustom = p.regionCustom;
+  }
+  function clearHash(){
+    if (!window.location.hash) return;
+    if (!(window.history && window.history.replaceState)) return;
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+  }
+  function copyText(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.setAttribute('aria-hidden', 'true');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    ta.style.fontSize = '16px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function onCopyLink(){
+    var chart = getChart();
+    if (!chart || !isProfileComplete()) return;
+    var P = chart.periods[chart.cur];
+    var base = String(window.location.href).split('#')[0];
+    var url = base + '#p=' + encodeProfile(state);
+    var text = state.name.trim() + '님의 Dasha Graph · 나의 인생 대운 그래프\n' +
+      '만 ' + chart.ageInt + '세 · ' + P.meta.ko + ' 대운 · ' + chart.lagnaText + '\n' + url;
+    var ok = copyText(text);
+    if (ok){
+      $('copyFallback').hidden = true;
+      showToast('결과 링크를 복사했어요');
+    } else {
+      setText('copyFallbackText', text);
+      $('copyFallback').hidden = false;
+      showToast('자동 복사가 안 됐어요. 아래 링크를 길게 눌러 복사해 주세요.');
+      commonScroll($('copyFallback'));
+    }
+  }
+  function commonScroll(el){
+    if (el && el.scrollIntoView){
+      el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  }
+
+  /* ---------------- section tabs ---------------- */
+  function setActiveSec(sec){
+    var tabs = document.querySelectorAll('.sec-tabs .sec-tab');
+    for (var i = 0; i < tabs.length; i++){
+      var on = tabs[i].getAttribute('data-sec') === sec;
+      tabs[i].classList.toggle('active', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      tabs[i].tabIndex = on ? 0 : -1;
+    }
+  }
+  function onScrollSpy(){
+    if (state.step !== 3) return;
+    var houses = $('sec-houses');
+    if (!houses) return;
+    var topbar = document.querySelector('#screen-3 .topbar');
+    var tabs = document.querySelector('.sec-tabs');
+    var off = (topbar ? topbar.getBoundingClientRect().height : 54) + (tabs ? tabs.getBoundingClientRect().height : 56) + 14;
+    var rect = houses.getBoundingClientRect();
+    var doc = document.documentElement;
+    var vh = window.innerHeight || doc.clientHeight;
+    var atBottom = (window.pageYOffset + vh) >= (doc.scrollHeight - 6);
+    var sec = (rect.top <= off || atBottom) ? 'houses' : 'graph';
+    setActiveSec(sec);
+  }
+  function setupSectionTabs(){
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.sec-tabs .sec-tab'));
+    function activate(tab, doScroll){
+      var sec = tab.getAttribute('data-sec');
+      setActiveSec(sec);
+      if (doScroll){
+        var el = $(tab.getAttribute('aria-controls'));
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+      }
+    }
+    for (var i = 0; i < tabs.length; i++){
+      tabs[i].addEventListener('click', function(){ activate(this, true); });
+      tabs[i].addEventListener('keydown', function(ev){
+        var idx = tabs.indexOf(this), next = -1;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+        else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (ev.key === 'Home') next = 0;
+        else if (ev.key === 'End') next = tabs.length - 1;
+        if (next >= 0){ ev.preventDefault(); tabs[next].focus(); activate(tabs[next], true); }
+      });
+    }
+    var ticking = false;
+    window.addEventListener('scroll', function(){
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function(){ ticking = false; onScrollSpy(); });
+    }, { passive:true });
+  }
+
+  /* ---------------- navigation ---------------- */
+  function displayScreen(n){
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++){
+      var step = parseInt(screens[i].getAttribute('data-step'), 10);
+      screens[i].hidden = (step !== n);
+    }
+    state.step = n;
+    var tst = $('toast');
+    if (tst) tst.classList.remove('show');
+    window.scrollTo(0, 0);
+  }
+  function goTo(n, opts){
+    opts = opts || {};
+    if (n >= 3 && !isProfileComplete()) n = 2;
+    if (n === 2) applyStateToDom();
+    if (n === 3){
+      var chart = getChart();
+      renderResult(chart, state);
+      setActiveSec('graph');
+    }
+    displayScreen(n);
+    if (opts.save !== false) sessSet('step', String(n));
+  }
+
+  /* ---------------- form ---------------- */
+  var toastTimer = null;
+  function showToast(msg){
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+  }
+  function applyTimeUnknownUI(){
+    $('fTimeUnknown').checked = state.timeUnknown;
+    $('fBirthTime').hidden = state.timeUnknown;
+    $('timeUnknownNote').hidden = !state.timeUnknown;
+  }
+  function toggleRegionCustom(){
+    var isCustom = state.region === 'custom';
+    $('fRegionCustom').hidden = !isCustom;
+    $('regionCustomHint').hidden = !isCustom;
+  }
+  function showFormError(msg){
+    var el = $('formError');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function clearFormError(){
+    var el = $('formError');
+    if (el) el.hidden = true;
+  }
+  function markInvalid(id){
+    var el = $(id);
+    if (el && el.classList) el.classList.add('is-invalid');
+  }
+  function clearInvalid(){
+    var els = document.querySelectorAll('.input.is-invalid');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('is-invalid');
+  }
+  function initFromStorage(){
+    state.name = sessGet('name', '');
+    state.gender = sessGet('gender', 'none');
+    state.birthDate = sessGet('birthDate', '');
+    state.birthTime = sessGet('birthTime', '');
+    state.timeUnknown = sessGet('timeUnknown', '0') === '1';
+    state.region = sessGet('region', '');
+    state.regionCustom = sessGet('regionCustom', '');
+  }
+  function applyStateToDom(){
+    $('fName').value = state.name;
+    var radios = document.querySelectorAll('input[name="gender"]');
+    var matched = false;
+    for (var i = 0; i < radios.length; i++){
+      radios[i].checked = (radios[i].value === state.gender);
+      if (radios[i].checked) matched = true;
+    }
+    if (!matched) for (var j = 0; j < radios.length; j++) radios[j].checked = (radios[j].value === 'none');
+    var fd = $('fBirthDate');
+    fd.max = toISO(TODAY);
+    fd.value = state.birthDate;
+    $('fBirthTime').value = state.birthTime;
+    applyTimeUnknownUI();
+    $('fRegion').value = state.region;
+    toggleRegionCustom();
+    $('fRegionCustom').value = state.regionCustom;
+  }
+  function onSubmitForm(ev){
+    ev.preventDefault();
+    clearInvalid();
+    var firstName = $('fName').value.replace(/\s+/g, ' ').trim();
+    var first = '';
+    var dateMsg = '';
+    if (!firstName){ markInvalid('fName'); if (!first) first = 'fName'; }
+    if (!state.birthDate){
+      markInvalid('fBirthDate'); if (!first) first = 'fBirthDate'; dateMsg = '생년월일을 선택해 주세요.';
+    } else {
+      var bd = parseISO(state.birthDate);
+      if (isNaN(bd.getTime()) || bd.getTime() > TODAY.getTime() || bd.getFullYear() < 1900){
+        markInvalid('fBirthDate'); if (!first) first = 'fBirthDate';
+        dateMsg = '생년월일을 다시 확인해 주세요. 오늘 이후 날짜는 선택할 수 없어요.';
+      }
+    }
+    if (!state.timeUnknown && !state.birthTime){ markInvalid('fBirthTime'); if (!first) first = 'fBirthTime'; }
+    if (!state.region){ markInvalid('fRegion'); if (!first) first = 'fRegion'; }
+    else if (state.region === 'custom' && !state.regionCustom.trim()){ markInvalid('fRegionCustom'); if (!first) first = 'fRegionCustom'; }
+
+    if (first){
+      var msg = '입력한 내용을 한 번 더 확인해 주세요.';
+      if (first === 'fName') msg = '이름을 입력해 주세요.';
+      else if (first === 'fBirthDate') msg = dateMsg || '생년월일을 선택해 주세요.';
+      else if (first === 'fBirthTime') msg = '태어난 시간을 입력하거나 “시간 모름”을 체크해 주세요.';
+      else if (first === 'fRegion') msg = '출생 지역을 선택해 주세요.';
+      else if (first === 'fRegionCustom') msg = '출생 도시를 직접 입력해 주세요.';
+      showFormError(msg);
+      var fel = $(first);
+      if (fel && fel.focus){ try { fel.focus(); } catch (e) {} }
+      return;
+    }
+    if (firstName !== state.name){
+      state.name = firstName;
+      $('fName').value = firstName;
+    }
+    saveNow('name', state.name);
+    saveNow('gender', state.gender);
+    saveNow('birthDate', state.birthDate);
+    saveNow('birthTime', state.birthTime);
+    saveNow('timeUnknown', state.timeUnknown ? '1' : '0');
+    saveNow('region', state.region);
+    saveNow('regionCustom', state.regionCustom);
+    flushAll();
+    clearFormError();
+    clearHash();
+    goTo(3);
+  }
+
+  /* ---------------- wiring ---------------- */
+  function bindEvents(){
+    $('btnStart').addEventListener('click', function(){ goTo(2); });
+    $('back2').addEventListener('click', function(){ goTo(1); });
+    $('back3').addEventListener('click', function(){ goTo(2); });
+    $('btnReinput').addEventListener('click', function(){ clearHash(); goTo(2); });
+
+    var fName = $('fName');
+    fName.addEventListener('input', function(){ state.name = fName.value; saveSoon('name', fName.value); clearFormError(); fName.classList.remove('is-invalid'); });
+
+    var radios = document.querySelectorAll('input[name="gender"]');
+    for (var i = 0; i < radios.length; i++){
+      radios[i].addEventListener('change', function(){
+        if (this.checked){ state.gender = this.value; sessSet('gender', this.value); clearFormError(); }
+      });
+    }
+
+    var fBirthDate = $('fBirthDate');
+    fBirthDate.addEventListener('change', function(){ state.birthDate = fBirthDate.value; saveNow('birthDate', state.birthDate); clearFormError(); fBirthDate.classList.remove('is-invalid'); });
+    fBirthDate.addEventListener('input', function(){ state.birthDate = fBirthDate.value; saveSoon('birthDate', state.birthDate); clearFormError(); fBirthDate.classList.remove('is-invalid'); });
+
+    var fBirthTime = $('fBirthTime');
+    fBirthTime.addEventListener('change', function(){ state.birthTime = fBirthTime.value; saveNow('birthTime', state.birthTime); clearFormError(); fBirthTime.classList.remove('is-invalid'); });
+    fBirthTime.addEventListener('input', function(){ state.birthTime = fBirthTime.value; saveSoon('birthTime', state.birthTime); clearFormError(); fBirthTime.classList.remove('is-invalid'); });
+
+    $('fTimeUnknown').addEventListener('change', function(){
+      state.timeUnknown = this.checked;
+      sessSet('timeUnknown', state.timeUnknown ? '1' : '0');
+      applyTimeUnknownUI();
+      clearFormError();
+      fBirthTime.classList.remove('is-invalid');
+    });
+
+    var fRegion = $('fRegion');
+    fRegion.addEventListener('change', function(){
+      state.region = fRegion.value;
+      sessSet('region', state.region);
+      toggleRegionCustom();
+      clearFormError();
+      fRegion.classList.remove('is-invalid');
+      if (state.region === 'custom') setTimeout(function(){ $('fRegionCustom').focus(); }, 30);
+    });
+    var fRegionCustom = $('fRegionCustom');
+    fRegionCustom.addEventListener('input', function(){ state.regionCustom = fRegionCustom.value; saveSoon('regionCustom', fRegionCustom.value); clearFormError(); fRegionCustom.classList.remove('is-invalid'); });
+    fRegionCustom.addEventListener('change', function(){ saveNow('regionCustom', state.regionCustom); });
+
+    $('infoForm').addEventListener('submit', onSubmitForm);
+    $('btnCopy').addEventListener('click', onCopyLink);
+
+    window.addEventListener('pagehide', flushAll);
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') flushAll(); });
+    window.addEventListener('hashchange', function(){
+      var hp = readHashProfile();
+      if (hp){ applyProfile(hp); goTo(3, { save:false }); }
+    });
+  }
+
+  function init(){
+    var hp = readHashProfile();
+    if (hp) applyProfile(hp);
+    else initFromStorage();
+    applyStateToDom();
+    bindEvents();
+    setupGraph();
+    setupSectionTabs();
+    if (hp){
+      goTo(3, { save:false });
+      return;
+    }
+    var savedStep = parseInt(sessGet('step', '1'), 10);
+    if (!(savedStep >= 1 && savedStep <= 3)) savedStep = 1;
+    if (savedStep === 2 && !(state.name || state.birthDate || state.region)) savedStep = 1;
+    goTo(savedStep, { save:false });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
