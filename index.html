@@ -1,570 +1,774 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#4A1922">
-<meta name="description" content="Dasha Graph — 나의 인생 대운 그래프. 1~100세 빔쇼타리 대운 그래프와 12하우스 출생 차트를 무료로 보는 미니앱.">
-<title>Dasha Graph Free</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0A0F1A">
+<meta name="description" content="Dasha Graph — 나의 인생 대운 그래프. 깊은 밤하늘 위에 빛나는 120년 대운 곡선과 12하우스 출생 차트를 무료로 보는 미니앱.">
+<title>Dasha Graph — 나의 인생 대운 그래프</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+KR:wght@400;600;700;900&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /*
-  Dasha Graph Free — 무료 공개용 단일 파일 미니앱
-  Look: a wine-dark miniature poster (cover) opening onto sand-ivory hanji pages ruled in antique gold.
-  Ground: burgundy (#4A1922) for the cover; sand ivory (#FAF5EB) for working pages; parchment (#F2E9DB) for panels.
-  Everything stands inside a thin gold scalloped arch or frame; Hahmlet serif for titles, Pretendard for reading and numbers.
-  All ornaments are inline SVG. No external requests.
+  Dasha Graph Free — Deep Dark Midnight (v3)
+  Boxless editorial dark system: midnight base, antique-gold hairlines, glowing planet curve.
+  All calculation logic is carried over intact from the verified free app.
 */
-
 :root{
-  --burgundy:#4A1922;
-  --wine:#6B2130;
-  --gold:#C9A45C;
-  --gold-deep:#A8833D;
-  --emerald:#2B6A58;
-  --forest:#1F4F42;
-  --rose:#B85358;
-  --parchment:#F2E9DB;
-  --ivory:#FAF5EB;
-  --ink:#231A18;
-  --stone:#6D5E57;
-  --paper:#FFFDF7;
-  --gold-line:rgba(201,164,92,.55);
-  --serif:"Hahmlet", Georgia, "Times New Roman", serif;
-  --sans:"Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --shadow:0 10px 30px rgba(74,25,34,.10);
+  --bg0:#070B14;
+  --bg:#0A0F1A;
+  --bg2:#111827;
+  --bg3:#162033;
+  --gold:#D4AF6A;
+  --gold-light:#EBD3A0;
+  --gold-pale:#F3E3C2;
+  --gold-deep:#B08B4A;
+  --txt:#F4EFE6;
+  --txt2:#C2CBD8;
+  --muted:#8E9AAB;
+  --emerald:#4FBB9A;
+  --rose:#C85A72;
+  --amber:#E3B35E;
+  --indigo:#7A9CD4;
+  --silver:#9AA8BE;
+  --hair:rgba(154,168,190,.18);
+  --hair-gold:rgba(212,175,106,.28);
+  --hair-gold-2:rgba(212,175,106,.52);
+  --serif:"Noto Serif KR", "Noto Serif CJK KR", Georgia, "Times New Roman", serif;
+  --sans:"Noto Sans KR", "Noto Sans CJK KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --pf:"Playfair Display", "Noto Serif KR", Georgia, serif;
 }
 
 *, *::before, *::after{ box-sizing:border-box; }
-html{ -webkit-text-size-adjust:100%; color-scheme:light; }
+html{ -webkit-text-size-adjust:100%; color-scheme:dark; background:#0A0F1A; }
 body{
-  margin:0; min-height:100vh; background:var(--ivory); color:var(--ink);
-  font-family:var(--sans); font-size:16px; line-height:1.6; font-weight:400;
+  margin:0; min-height:100vh; background:var(--bg); color:var(--txt);
+  font-family:var(--sans); font-size:15.5px; line-height:1.72; font-weight:400;
+  word-break:keep-all;
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   overflow-x:hidden;
 }
-h1,h2,h3,p,ul,dl,dd,dt{ margin:0; }
+h1,h2,h3,h4,p,ul,ol,dl,dd,dt,figure{ margin:0; }
 button{ font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 input,select{ font:inherit; color:inherit; }
 [hidden]{ display:none !important; }
 svg{ display:block; }
 a{ color:inherit; }
-::selection{ background:rgba(201,164,92,.4); }
+::selection{ background:rgba(212,175,106,.35); color:#0A0F1A; }
 .sr-only{
   position:absolute; width:1px; height:1px; padding:0; margin:-1px;
   overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
 }
-
-:focus-visible{ outline:2.5px solid var(--emerald); outline-offset:2px; border-radius:8px; }
-.cover-frame :focus-visible{ outline-color:var(--gold); }
+:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; border-radius:0; }
 
 .screen{ min-height:100vh; min-height:100dvh; }
-.screen-cover{
-  display:flex; align-items:center; justify-content:center;
-  padding: calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
-  background: radial-gradient(120% 70% at 50% 0%, var(--wine) 0%, var(--burgundy) 58%, var(--burgundy) 100%);
-}
-.screen-form, .screen-result{ background:var(--ivory); }
 
-/* ---------- icons / sprite ---------- */
+/* ---------- small atoms ---------- */
+.kick{
+  font-family:var(--sans); font-weight:600; font-size:10px; letter-spacing:.26em;
+  color:var(--gold); line-height:1.5; text-transform:uppercase;
+}
+.kick.gold{ color:var(--gold-light); }
 .icon{ width:24px; height:24px; flex:none; pointer-events:none; }
 
 /* ---------- buttons ---------- */
 .btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  min-height:54px; padding:12px 22px; border-radius:999px; border:1px solid transparent;
-  font-family:var(--sans); font-size:17px; font-weight:700; line-height:1.3; letter-spacing:-.01em;
-  text-align:center; transition: transform .12s ease, filter .15s ease, background .2s ease, box-shadow .2s ease;
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:54px; padding:14px 24px; border-radius:2px; border:1px solid transparent;
+  font-family:var(--sans); font-size:16px; font-weight:600; line-height:1.3; letter-spacing:.02em;
+  text-align:center; transition: background .18s ease, color .18s ease, border-color .18s ease, filter .15s ease, box-shadow .18s ease;
 }
-.btn:active{ transform:scale(.985); filter:brightness(.96); }
-.btn[disabled]{ opacity:.72; pointer-events:none; }
+.btn:active{ filter:brightness(.94); }
+.btn[disabled]{ opacity:.65; pointer-events:none; }
 .btn-block{ width:100%; }
-.btn-gold{
-  background: linear-gradient(180deg, #D9BA76 0%, var(--gold) 52%, #BE9851 100%);
-  color: var(--burgundy); border-color: rgba(250,245,235,.4);
-  box-shadow: 0 10px 24px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.4);
+.btn-cover{
+  background:linear-gradient(180deg, rgba(212,175,106,.16), rgba(212,175,106,.06));
+  color:var(--gold-pale); border:1px solid var(--gold);
+  font-family:var(--serif); font-weight:600; font-size:15.5px; letter-spacing:.04em;
+  padding-left:16px; padding-right:16px; min-height:58px;
+  box-shadow:0 0 28px rgba(212,175,106,.14), inset 0 0 18px rgba(212,175,106,.07);
 }
+.btn-cover:hover{ background:rgba(212,175,106,.20); box-shadow:0 0 36px rgba(212,175,106,.26); }
+.btn-cover .arrow{ color:var(--gold-light); font-family:var(--sans); }
 .btn-primary{
-  background: linear-gradient(180deg, var(--wine) 0%, var(--burgundy) 100%);
-  color: var(--ivory); border-color: rgba(201,164,92,.6);
-  box-shadow: 0 8px 20px rgba(74,25,34,.22), inset 0 1px 0 rgba(255,255,255,.10);
+  background:linear-gradient(180deg,#E6C88B 0%, #D4AF6A 55%, #C29A55 100%);
+  border:1px solid rgba(243,227,194,.5); color:#14110A;
+  min-height:58px; font-size:16px; font-weight:700; letter-spacing:.04em;
+  box-shadow:0 8px 32px rgba(212,175,106,.22);
 }
+.btn-primary:hover{ filter:brightness(1.06); box-shadow:0 8px 40px rgba(212,175,106,.34); }
 .btn-outline-gold{
-  background: var(--paper); color: var(--burgundy); border:1.5px solid var(--gold-deep);
-  box-shadow: 0 2px 8px rgba(74,25,34,.05);
+  background:rgba(212,175,106,.05); color:var(--gold-light); border:1px solid var(--hair-gold-2);
+  min-height:54px; font-family:var(--serif); font-weight:600; font-size:15.5px; letter-spacing:.03em;
 }
-.btn .arrow{ font-weight:700; }
+.btn-outline-gold:hover{ background:rgba(212,175,106,.12); }
+.btn-outline-gold .icon{ width:20px; height:20px; color:var(--gold); }
 .link-btn{
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   min-height:44px; padding:8px 12px; background:none; border:none;
-  color:var(--burgundy); font-size:14.5px; font-weight:600;
-  text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--gold-deep);
+  color:var(--gold-light); font-size:13.5px; font-weight:500; letter-spacing:.03em;
+  text-decoration:underline; text-underline-offset:5px; text-decoration-color:var(--hair-gold-2);
 }
-.link-btn:active{ opacity:.7; }
-
+.link-btn:hover{ color:var(--gold-pale); }
 .icon-btn{
-  width:44px; height:44px; display:grid; place-items:center;
-  border:none; border-radius:50%; background:transparent; color:var(--burgundy);
-  transition: background .15s ease;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:44px; height:44px; padding:0; background:none; border:none; color:var(--txt2);
+  transition:color .15s ease;
 }
-.icon-btn:active{ background:rgba(201,164,92,.22); }
-.icon-btn .icon{ width:26px; height:26px; }
-.arch-head .icon-btn{ background:rgba(250,245,235,.72); }
+.icon-btn:hover{ color:var(--gold-light); }
+.fine-print{
+  font-size:11.8px; line-height:1.72; color:var(--muted); text-align:center;
+  max-width:640px; margin:0 auto; word-break:keep-all;
+}
 
-/* ---------- toast ---------- */
-.toast{
-  position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translate(-50%, 16px);
-  z-index:100; max-width:min(430px, calc(100vw - 28px)); padding:12px 18px; border-radius:14px;
-  background:var(--burgundy); color:var(--ivory); border:1px solid var(--gold);
-  box-shadow:0 12px 30px rgba(35,26,24,.30); font-size:14px; font-weight:600; line-height:1.5; text-align:center;
-  opacity:0; visibility:hidden; transition:opacity .22s ease, transform .22s ease, visibility .22s; pointer-events:none;
+/* ============================================================
+   01 표지 — deep midnight cover
+   ============================================================ */
+.screen-cover{
+  position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center;
+  padding:56px 28px 48px 76px;
+  background:
+    radial-gradient(90% 70% at 80% 18%, rgba(122,156,212,.17) 0%, rgba(10,15,26,0) 58%),
+    radial-gradient(70% 60% at 8% 92%, rgba(212,175,106,.11) 0%, rgba(10,15,26,0) 62%),
+    radial-gradient(50% 40% at 50% 52%, rgba(79,187,154,.05) 0%, rgba(10,15,26,0) 70%),
+    linear-gradient(165deg, #070B14 0%, #0A0F1A 42%, #101827 100%);
+  color:var(--txt);
 }
-.toast.show{ opacity:1; visibility:visible; transform:translate(-50%, 0); }
-
-/* ---------- 01 cover ---------- */
-.cover-frame{
-  position:relative; width:100%; max-width:430px; padding:148px 22px 46px;
-  border:1px solid var(--gold); border-top:none; border-radius:0 0 26px 26px;
-  display:flex; flex-direction:column; align-items:center; text-align:center;
-  color:var(--gold);
+.screen-cover::before{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.85;
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 14%, rgba(244,239,230,.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 17% 62%, rgba(244,239,230,.36) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 24% 26%, rgba(212,175,106,.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 78%, rgba(244,239,230,.42) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 41% 10%, rgba(122,156,212,.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 48% 46%, rgba(244,239,230,.3) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 57% 86%, rgba(212,175,106,.48) 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 22%, rgba(244,239,230,.45) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 71% 58%, rgba(244,239,230,.4) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 12%, rgba(212,175,106,.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 86% 76%, rgba(244,239,230,.38) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 92% 34%, rgba(122,156,212,.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 96% 88%, rgba(244,239,230,.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 5% 88%, rgba(244,239,230,.32) 50%, transparent 51%);
+  background-repeat:no-repeat;
 }
-.cover-frame::after{ content:""; position:absolute; left:14px; right:14px; bottom:7px; height:1px; background:rgba(201,164,92,.32); }
-.cover-arch{ position:absolute; top:0; left:-1px; width:calc(100% + 2px); height:auto; color:var(--gold); }
-.cover-inner{ position:relative; width:100%; display:flex; flex-direction:column; align-items:center; }
-.emblem{ width:112px; height:112px; color:var(--gold); margin-top:2px; }
+.cover-rail{
+  position:absolute; left:26px; top:50%; transform:translateY(-50%);
+  writing-mode:vertical-rl; text-orientation:mixed;
+  font-family:var(--sans); font-size:10px; font-weight:600; letter-spacing:.34em;
+  color:rgba(212,175,106,.72); white-space:nowrap; pointer-events:none;
+}
+.cover-inner{
+  position:relative; width:100%; max-width:1180px; margin:0 auto;
+  display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); gap:48px; align-items:center;
+  padding-left:24px;
+}
+.cover-copy{ min-width:0; }
+.cover-kicker{ margin-top:0; }
+.cover-rule{
+  width:58px; height:1px; margin:22px 0 26px;
+  background:linear-gradient(90deg, var(--gold), rgba(212,175,106,0));
+}
 .cover-title{
-  margin:12px 0 0; font-family:var(--serif); font-weight:700; font-size:clamp(38px, 11.4vw, 48px);
-  line-height:1.08; letter-spacing:.01em; color:var(--gold);
-  background:linear-gradient(180deg, #E9CD91 0%, var(--gold) 55%, #BC954F 100%);
-  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  font-family:var(--pf); font-weight:400; font-size:clamp(58px, 8.4vw, 104px);
+  line-height:.98; letter-spacing:-.01em; color:var(--txt);
+}
+.cover-title em{
+  font-style:italic; font-weight:500; color:var(--gold-light);
+  text-shadow:0 0 34px rgba(212,175,106,.45), 0 0 90px rgba(212,175,106,.22);
 }
 .cover-sub{
-  margin:10px 0 0; font-family:var(--serif); font-weight:600; font-size:clamp(18px, 5vw, 21px);
-  line-height:1.4; color:var(--parchment); letter-spacing:.01em;
+  margin-top:20px; font-family:var(--serif); font-weight:700;
+  font-size:clamp(20px, 2.6vw, 28px); letter-spacing:.06em; color:var(--txt);
 }
 .cover-tag{
-  margin:8px 0 0; font-size:12.5px; font-weight:600; letter-spacing:.08em; color:var(--gold);
+  margin-top:14px; font-family:var(--serif); font-weight:400;
+  font-size:clamp(13.5px, 1.35vw, 16px); line-height:1.8; color:var(--txt2);
+  max-width:420px;
 }
 .cover-free{
-  display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:4px 13px; border-radius:999px;
-  border:1px solid rgba(201,164,92,.7); background:rgba(74,25,34,.45);
-  font-size:12px; font-weight:700; letter-spacing:.02em; color:var(--parchment); line-height:1.5;
+  display:inline-flex; align-items:center; gap:8px; margin-top:22px;
+  font-size:12px; font-weight:500; letter-spacing:.08em; color:var(--gold-light);
+  padding-bottom:4px; border-bottom:1px solid var(--hair-gold);
 }
-.mini-curve{ width:100%; max-width:300px; height:auto; margin-top:16px; }
+.cover-cta{ margin-top:30px; display:flex; flex-direction:column; gap:12px; max-width:420px; }
+.cover-note{ font-size:12.5px; color:var(--muted); letter-spacing:.02em; }
+
+.cover-visual{ position:relative; min-width:0; padding:8px 0 0 12px; }
+.mini-curve{ width:100%; max-width:500px; height:auto; overflow:visible; }
 .cover-scale{
-  width:100%; max-width:300px; display:flex; justify-content:space-between;
-  margin-top:2px; padding:0 14px; font-size:12px; font-weight:600; color:var(--parchment); opacity:.86;
+  display:flex; justify-content:space-between; max-width:460px; margin:6px auto 0 4px;
+  font-family:var(--pf); font-size:11px; letter-spacing:.14em; color:rgba(212,175,106,.68);
 }
-.btn-cover{ width:100%; max-width:300px; margin-top:18px; font-size:16.5px; padding-left:14px; padding-right:14px; }
-.cover-note{ margin:12px 0 0; font-size:12px; font-weight:500; color:var(--parchment); opacity:.8; line-height:1.5; }
-.corner-lotus{ position:absolute; bottom:12px; width:72px; height:auto; color:var(--gold); opacity:.82; pointer-events:none; }
-.corner-left{ left:8px; }
-.corner-right{ right:8px; transform:scaleX(-1); }
+.cover-index{
+  margin-top:30px; max-width:460px; display:flex; flex-direction:column;
+}
+.ci{
+  display:grid; grid-template-columns:44px 108px 1fr; align-items:baseline; gap:6px;
+  padding:13px 0; border-top:1px solid var(--hair-gold);
+}
+.ci:last-child{ border-bottom:1px solid var(--hair-gold); }
+.ci-n{ font-family:var(--pf); font-weight:400; font-size:24px; line-height:1; color:var(--gold); }
+.ci-t{ font-family:var(--pf); font-size:11px; font-weight:500; letter-spacing:.22em; color:var(--txt2); }
+.ci-v{ font-family:var(--serif); font-weight:600; font-size:13px; line-height:1.4; color:var(--txt); }
 
-/* ---------- top bars ---------- */
-.topbar{
-  position:sticky; top:0; z-index:30; padding-top:env(safe-area-inset-top);
-  background:rgba(250,245,235,.94); border-bottom:1px solid rgba(201,164,92,.45);
-  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+/* ============================================================
+   02 정보 입력
+   ============================================================ */
+.screen-form, .screen-result{
+  background:
+    radial-gradient(100% 60% at 78% 0%, rgba(122,156,212,.11) 0%, rgba(10,15,26,0) 58%),
+    radial-gradient(72% 50% at 8% 4%, rgba(212,175,106,.07) 0%, rgba(10,15,26,0) 60%),
+    linear-gradient(180deg, #0A0F1A 0%, #0C1220 48%, #111827 100%);
+  color:var(--txt);
 }
-.topbar-in{
-  max-width:560px; min-height:54px; margin:0 auto; padding:0 6px;
-  display:grid; grid-template-columns:48px 1fr 48px; align-items:center;
-}
-.topbar-title{
-  font-family:var(--serif); font-size:18px; font-weight:700; color:var(--burgundy);
-  text-align:center; line-height:1.3; letter-spacing:-.005em;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-
-/* ---------- arch header (step 02) ---------- */
-.arch-head{ position:relative; overflow:hidden; background:var(--ivory); padding-top:env(safe-area-inset-top); }
-.arch-head-bg{
-  position:absolute; top:0; left:50%; transform:translateX(-50%);
-  width:min(760px, 100%); height:100%; pointer-events:none;
-}
+.arch-head{ padding:0 0 8px; }
 .arch-head-in{
-  position:relative; max-width:560px; height:112px; margin:0 auto; padding:0 6px;
-  display:grid; grid-template-columns:48px 1fr 48px; align-items:center;
+  display:flex; align-items:center; justify-content:space-between;
+  max-width:1080px; margin:0 auto; padding:10px 18px;
+  border-bottom:1px solid var(--hair-gold);
 }
-.arch-head-in .topbar-title{ font-size:21px; }
-
-/* ---------- wrap ---------- */
-.wrap{
-  width:100%; max-width:560px; margin:0 auto;
-  padding:16px 14px calc(40px + env(safe-area-inset-bottom));
+.arch-brand{
+  font-family:var(--pf); font-size:13px; font-weight:500; letter-spacing:.36em;
+  color:var(--gold-light);
 }
-.wrap-form{ max-width:560px; padding-top:8px; }
-
-/* ---------- form ---------- */
-.field{ margin-bottom:18px; min-width:0; }
+.form-hero{ max-width:680px; margin:0 auto; padding:52px 24px 8px; text-align:center; }
+.form-hero-title{
+  margin-top:18px; font-family:var(--serif); font-weight:700;
+  font-size:clamp(30px, 5.4vw, 44px); line-height:1.32; letter-spacing:.01em; color:var(--txt);
+}
+.form-hero-title em{ font-style:normal; color:var(--gold-light); text-shadow:0 0 30px rgba(212,175,106,.3); }
+.form-hero-sub{ margin-top:16px; font-size:14.8px; line-height:1.8; color:var(--txt2); word-break:keep-all; }
+.wrap{ max-width:1080px; margin:0 auto; padding-left:28px; padding-right:28px; }
+.wrap-form{ max-width:640px; padding-top:34px; padding-bottom:72px; }
+#infoForm{ display:grid; grid-template-columns:1fr; gap:22px; }
+.field{ display:flex; flex-direction:column; gap:8px; }
+.field-span{ grid-column:1 / -1; }
 .field-label{
-  display:block; margin-bottom:8px; font-size:14.5px; font-weight:700; color:var(--ink); line-height:1.4;
+  font-size:12px; font-weight:600; letter-spacing:.14em; color:var(--gold);
 }
-.field-label-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:2px; }
-.field-label-row .field-label{ margin-bottom:0; }
-.field-hint{ margin:7px 2px 0; font-size:12.5px; color:var(--stone); line-height:1.5; }
-.input{
-  display:block; width:100%; min-width:0; max-width:100%; min-height:52px; padding:12px 14px;
-  border-radius:12px; border:1px solid var(--gold); background:var(--paper); color:var(--ink);
-  font-size:16px; line-height:1.4; box-shadow:inset 0 1px 2px rgba(74,25,34,.04);
-  transition:border-color .15s ease, box-shadow .15s ease;
-  -webkit-appearance:none; appearance:none;
-}
-input[type="date"].input, input[type="time"].input{ text-align:left; }
-input[type="date"].input::-webkit-date-and-time-value,
-input[type="time"].input::-webkit-date-and-time-value{ text-align:left; }
-input[type="date"].input::-webkit-calendar-picker-indicator,
-input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor:pointer; }
-.input::placeholder{ color:var(--stone); opacity:1; }
-.input:focus{ outline:none; border-color:var(--emerald); box-shadow:0 0 0 3px rgba(43,106,88,.2); }
-.input:disabled{ opacity:.45; }
-.input.is-invalid{ border-color:var(--rose); box-shadow:0 0 0 3px rgba(184,83,88,.16); }
-.input-custom{ margin-top:9px; }
-
-.seg-pills{ display:flex; gap:8px; }
-.pill-radio{ position:relative; flex:1; min-width:0; }
-.pill-radio input{
-  position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer;
-}
-.pill-radio span{
-  display:flex; align-items:center; justify-content:center; min-height:50px; padding:8px 6px;
-  border-radius:999px; border:1px solid var(--gold); background:var(--paper); color:var(--ink);
-  font-size:15.5px; font-weight:600; line-height:1.3; transition:background .18s, color .18s, border-color .18s;
-  white-space:nowrap;
-}
-.pill-radio input:checked + span{ background:var(--emerald); border-color:var(--emerald); color:var(--ivory); box-shadow:inset 0 1px 0 rgba(255,255,255,.16); }
-.pill-radio input:focus-visible + span{ outline:2.5px solid var(--emerald); outline-offset:2px; }
-
+.field-label-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .check-inline{
-  display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 4px;
-  font-size:14.5px; font-weight:600; color:var(--ink); cursor:pointer; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--txt2);
+  cursor:pointer; letter-spacing:.02em;
 }
-.check-inline input{ width:20px; height:20px; margin:0; accent-color:var(--emerald); }
-.time-unknown-note{
-  display:flex; align-items:center; min-height:52px; padding:12px 14px; border-radius:12px;
-  border:1px dashed var(--gold-deep); background:var(--parchment); color:var(--stone);
-  font-size:14px; line-height:1.5; font-weight:500;
+.check-inline input{ width:16px; height:16px; accent-color:var(--gold); margin:0; }
+.input{
+  width:100%; min-height:54px; padding:13px 16px;
+  background:rgba(255,255,255,.04); border:1px solid rgba(154,168,190,.30);
+  border-radius:2px; color:var(--txt); font-size:16px; line-height:1.4;
+  transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
 }
-
-.select-wrap{ position:relative; }
-.select-wrap::after{
-  content:""; position:absolute; right:19px; top:50%; width:9px; height:9px;
-  border-right:1.9px solid var(--gold-deep); border-bottom:1.9px solid var(--gold-deep);
-  transform:translateY(-70%) rotate(45deg); pointer-events:none;
+.input::placeholder{ color:#6F7B8E; }
+.input:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,106,.16); background:rgba(255,255,255,.055); }
+.input.is-invalid{ border-color:var(--rose); box-shadow:0 0 0 3px rgba(200,90,114,.18); }
+select.input{
+  -webkit-appearance:none; appearance:none; padding-right:44px;
+  background-image:linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+  background-position:calc(100% - 22px) 24px, calc(100% - 16px) 24px;
+  background-size:6px 6px, 6px 6px; background-repeat:no-repeat;
 }
-.select{ padding-right:42px; }
-.select:invalid, .select option[value=""]{ color:var(--stone); }
-
+select.input option{ background:#111827; color:#F4EFE6; }
+input[type="date"], input[type="time"]{ min-height:54px; }
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.5) saturate(2); opacity:.85; cursor:pointer; }
+.seg-pills{ display:flex; gap:8px; flex-wrap:wrap; }
+.pill-radio{ position:relative; flex:1 1 0; min-width:86px; }
+.pill-radio input{ position:absolute; opacity:0; pointer-events:none; }
+.pill-radio span{
+  display:flex; align-items:center; justify-content:center; min-height:48px; padding:8px 10px;
+  border:1px solid rgba(154,168,190,.30); border-radius:2px;
+  font-size:14.5px; color:var(--txt2); background:rgba(255,255,255,.025);
+  transition:border-color .15s ease, background .15s ease, color .15s ease;
+}
+.pill-radio input:checked + span{ border-color:var(--gold); background:rgba(212,175,106,.14); color:var(--gold-pale); font-weight:600; }
+.pill-radio input:focus-visible + span{ outline:2px solid var(--gold); outline-offset:2px; }
+.time-unknown-note, .field-hint{
+  font-size:12.5px; line-height:1.7; color:var(--muted); margin-top:2px;
+}
 .form-error{
-  margin:0 0 14px; padding:12px 14px; border-radius:12px; border:1px solid rgba(184,83,88,.55);
-  background:rgba(184,83,88,.10); color:var(--burgundy); font-size:14px; font-weight:600; line-height:1.5;
+  padding:12px 14px; border-top:1px solid var(--rose); border-bottom:1px solid var(--rose);
+  color:#F2B8C2; font-size:13.5px; line-height:1.6; text-align:center;
 }
 .form-error:focus{ outline:none; }
-.example-row{ display:flex; justify-content:center; margin-top:4px; }
-.fine-print{ margin:14px 2px 0; font-size:12px; line-height:1.6; color:var(--stone); text-align:center; }
 
-/* ---------- result head ---------- */
-.result-head{ padding:14px 2px 12px; }
+/* ============================================================
+   03 결과 — result view
+   ============================================================ */
+.topbar{
+  position:sticky; top:0; z-index:40;
+  background:rgba(10,15,26,.86); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--hair-gold);
+}
+.topbar-in{
+  display:flex; align-items:center; justify-content:space-between;
+  max-width:1240px; margin:0 auto; padding:6px 18px; height:54px;
+}
+.topbar-title{
+  font-family:var(--pf); font-size:12.5px; font-weight:500; letter-spacing:.36em;
+  color:var(--gold-light);
+}
+.wrap-result{ max-width:1240px; margin:0 auto; padding:40px 28px 64px; }
+
+.result-head{ padding-bottom:26px; }
 .result-name{
-  font-family:var(--serif); font-weight:700; font-size:clamp(24px, 6.6vw, 30px);
-  line-height:1.28; color:var(--burgundy); letter-spacing:-.01em; overflow-wrap:anywhere;
+  margin-top:14px; font-family:var(--serif); font-weight:700;
+  font-size:clamp(28px, 3.6vw, 40px); line-height:1.3; letter-spacing:.01em; color:var(--txt);
+  text-shadow:0 0 40px rgba(212,175,106,.16);
 }
-.result-birth{ margin-top:8px; font-size:14px; color:var(--stone); line-height:1.5; font-weight:500; }
-.badge-row{ display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
-.badge{
-  display:inline-flex; align-items:center; min-height:30px; padding:4px 12px; border-radius:999px;
-  font-size:13.5px; font-weight:700; line-height:1.3; white-space:nowrap;
+.result-birth{ margin-top:10px; font-size:13.5px; color:var(--muted); letter-spacing:.02em; }
+.badge-row{
+  display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin-top:16px;
 }
-.badge-burgundy{ background:var(--burgundy); color:var(--ivory); }
-.badge-emerald{ background:var(--emerald); color:var(--ivory); }
-.badge-gold{ background:var(--paper); color:var(--burgundy); border:1px solid var(--gold-deep); }
+.badge{ display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; letter-spacing:.02em; }
+.badge::before{ content:""; width:5px; height:5px; border-radius:50%; background:currentColor; box-shadow:0 0 10px currentColor; }
+.badge-rose{ color:var(--gold-light); }
+.badge-rose::before{ background:var(--rose); box-shadow:0 0 10px var(--rose); }
+.badge-emerald{ color:var(--emerald); }
+.badge-sep{ width:1px; height:13px; background:var(--hair-gold-2); }
 
-/* ---------- section tabs (jump + scroll) ---------- */
+.metric-band{
+  display:grid; grid-template-columns:repeat(3, minmax(0,1fr));
+  border-top:1px solid var(--hair-gold-2); border-bottom:1px solid var(--hair-gold-2);
+  padding:24px 0; margin:0 0 8px;
+}
+.metric-item{ padding:0 30px; border-left:1px solid var(--hair-gold); min-width:0; }
+.metric-item:first-child{ border-left:none; padding-left:2px; }
+.metric-num{ font-family:var(--pf); font-size:12px; letter-spacing:.14em; color:var(--gold); }
+.metric-rule{ width:22px; height:1px; margin:9px 0 12px; background:var(--hair-gold-2); }
+.metric-label{ font-size:10.5px; font-weight:600; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; }
+.metric-value{
+  margin-top:8px; font-family:var(--serif); font-weight:700; font-size:clamp(20px, 2.2vw, 27px);
+  line-height:1.3; color:var(--txt);
+}
+.metric-sub{ margin-top:6px; font-size:12.5px; line-height:1.6; color:var(--muted); }
+
 .sec-tabs{
-  position:sticky; top:calc(54px + env(safe-area-inset-top)); z-index:25;
-  display:flex; gap:6px; padding:8px 0 9px; margin:0 -2px 2px;
-  background:rgba(250,245,235,.95); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-  border-bottom:1px solid rgba(201,164,92,.28);
+  position:sticky; top:54px; z-index:35;
+  display:flex; align-items:center; gap:34px; margin:0 -4px;
+  padding:0 4px; background:rgba(10,15,26,.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--hair-gold);
 }
 .sec-tab{
-  flex:1; min-width:0; min-height:44px; padding:8px 8px; border-radius:999px;
-  border:1px solid rgba(201,164,92,.62); background:var(--paper); color:var(--stone);
-  font-size:14.5px; font-weight:700; line-height:1.25; letter-spacing:-.01em;
-  display:inline-flex; align-items:center; justify-content:center;
-  transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  position:relative; display:inline-flex; align-items:baseline; gap:9px;
+  padding:16px 2px 14px; background:none; border:none;
+  color:var(--muted); font-size:14px; font-weight:500; letter-spacing:.02em;
+  transition:color .15s ease;
 }
-.sec-tab.active{ background:var(--burgundy); color:var(--ivory); border-color:var(--burgundy); box-shadow:0 4px 12px rgba(74,25,34,.2); }
-.sec-tab:active{ transform:scale(.985); }
-.sec-panel{ scroll-margin-top:calc(122px + env(safe-area-inset-top)); }
-
-/* ---------- panels ---------- */
-.panel{
-  background:var(--paper); border:1px solid rgba(201,164,92,.62); border-radius:20px;
-  padding:14px 12px 12px; box-shadow:0 6px 20px rgba(74,25,34,.06); min-width:0;
+.sec-tab .tab-no{ font-family:var(--pf); font-size:12px; font-weight:400; letter-spacing:.06em; color:var(--gold-deep); }
+.sec-tab:hover{ color:var(--txt2); }
+.sec-tab.active{ color:var(--txt); font-weight:600; }
+.sec-tab.active .tab-no{ color:var(--gold); }
+.sec-tab.active::after{
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px;
+  background:linear-gradient(90deg, var(--gold), var(--gold-light));
+  box-shadow:0 0 14px rgba(212,175,106,.55);
 }
-.panel-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 4px 8px; }
-.panel-title{ font-family:var(--serif); font-size:17.5px; font-weight:700; color:var(--burgundy); line-height:1.35; }
-.free-chip{
-  flex:none; display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px;
-  background:var(--emerald); color:var(--ivory); font-size:12px; font-weight:700; line-height:1.4; white-space:nowrap;
+
+.panel{ padding-top:36px; }
+.sec-panel{ scroll-margin-top:118px; }
+.panel-head{
+  display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap;
 }
-.panel-hint{ margin:2px 4px 0; font-size:12px; line-height:1.55; color:var(--stone); }
-.result-grid{ display:grid; gap:16px; min-width:0; }
-.result-grid > *{ min-width:0; }
-
-/* ---------- graph ---------- */
-.graph-readout{ margin:0 4px 2px; min-height:21px; font-size:13px; color:var(--stone); line-height:1.5; font-weight:500; }
-.graph-readout b{ color:var(--ink); font-weight:700; }
-.graph-wrap{ width:100%; min-width:0; }
-.graph-wrap svg{ width:100%; height:auto; overflow:visible; touch-action:pan-y; -webkit-user-select:none; user-select:none; cursor:crosshair; }
-.graph-wrap text{ font-family:var(--sans); pointer-events:none; }
-.legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:2px 4px; padding:4px 0 2px; }
-.legend-item{
-  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 12px;
-  border-radius:999px; border:1px solid transparent; background:transparent; color:var(--stone);
-  font-size:13.5px; font-weight:600; line-height:1.3;
+.panel-title{
+  margin-top:10px; font-family:var(--serif); font-weight:700;
+  font-size:clamp(23px, 2.8vw, 31px); line-height:1.32; letter-spacing:.01em; color:var(--txt);
 }
-.legend-item.active{ color:var(--ink); font-weight:700; background:var(--parchment); border-color:rgba(201,164,92,.55); }
-.legend-item[aria-pressed="false"]{ opacity:.55; text-decoration:line-through; text-decoration-color:var(--stone); }
-.legend-item[aria-pressed="false"] .swatch{ background:var(--stone); opacity:.5; }
-.swatch{ display:inline-block; width:16px; height:3px; border-radius:2px; background:var(--c); flex:none; }
-.swatch-all{ --c:var(--emerald); }
-.swatch-wealth{ --c:var(--gold); }
-.swatch-love{ --c:var(--rose); }
+.panel-chip{
+  font-size:12px; font-weight:600; letter-spacing:.06em; color:var(--gold-light);
+  padding-bottom:4px; border-bottom:1px solid var(--hair-gold-2); white-space:nowrap;
+}
+.graph-lead{
+  margin-top:16px; max-width:820px; font-size:14.5px; line-height:1.8; color:var(--txt2);
+}
 
-#graphSvg .curve{ fill:none; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; opacity:.95; transition:opacity .22s ease; }
-#graphSvg .curve-all{ stroke-width:3.2; opacity:1; }
-#graphSvg .area{ opacity:.5; transition:opacity .22s ease; }
-#graphSvg .area-love, #graphSvg .area-wealth{ opacity:.34; }
-#graphSvg .dom-all, #graphSvg .dom-love, #graphSvg .dom-wealth{ transition:opacity .22s ease; }
-#graphSvg[data-off~="all"] .dom-all,
-#graphSvg[data-off~="love"] .dom-love,
-#graphSvg[data-off~="wealth"] .dom-wealth{ opacity:0 !important; }
+/* ---------- hero glowing timeline ---------- */
+.tl-frame{ margin-top:28px; position:relative; }
+.tl-scroll{
+  overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+  padding:2px 0 8px; scrollbar-width:thin; scrollbar-color:rgba(212,175,106,.42) transparent;
+}
+.tl-scroll::-webkit-scrollbar{ height:6px; }
+.tl-scroll::-webkit-scrollbar-thumb{ background:rgba(212,175,106,.35); border-radius:3px; }
+.tl-scroll::-webkit-scrollbar-track{ background:transparent; }
+.tl-canvas{ width:100%; }
+.tl-canvas svg{ width:100%; height:auto; display:block; overflow:visible; }
+.tl-svg text{ font-family:var(--sans); user-select:none; -webkit-user-select:none; }
+.tl-svg .tl-name{ font-family:var(--serif); font-weight:700; }
+.tl-svg .tl-age{ font-family:var(--pf); font-weight:500; }
+.now-ping{ transform-box:fill-box; transform-origin:center; animation:nowPulse 2.6s ease-out infinite; }
+@keyframes nowPulse{
+  0%{ transform:scale(.7); opacity:.85; }
+  70%{ transform:scale(2.5); opacity:0; }
+  100%{ transform:scale(2.5); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce){ .now-ping{ animation:none; opacity:0; } }
+.tl-hint{
+  display:none; align-items:center; justify-content:center; gap:10px;
+  margin-top:4px; font-size:12px; color:var(--gold-light); letter-spacing:.04em;
+}
+.tl-hint i{ font-style:normal; color:var(--gold); }
 
-/* ---------- 12-house chart ---------- */
-.chart-meta{ margin:0 4px 8px; font-size:11.5px; color:var(--stone); line-height:1.55; font-weight:500; }
+/* ---------- per-era hairline columns ---------- */
+.tl-cols{
+  list-style:none; margin:26px 0 0; padding:0;
+  display:grid; grid-template-columns:repeat(9, minmax(0,1fr));
+  border-top:1px solid var(--hair-gold-2);
+}
+.tl-col{
+  min-width:0; padding:16px 8px 6px 10px; border-left:1px solid var(--hair-gold);
+  transition:background .25s ease;
+}
+.tl-col:first-child{ border-left:none; padding-left:2px; }
+.col-head{ display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.col-ident{ display:inline-flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap; }
+.col-no{ font-family:var(--pf); font-size:12.5px; letter-spacing:.08em; color:var(--gold); }
+.col-tag{
+  font-size:9.5px; font-weight:700; letter-spacing:.04em; color:var(--gold-pale);
+  white-space:nowrap;
+}
+.col-tag.tag-now{ color:#F0A9B8; }
+.col-name{ display:none; font-family:var(--serif); font-size:14px; font-weight:700; color:var(--gold-light); }
+.col-glyph{ flex:none; line-height:0; filter:drop-shadow(0 0 6px currentColor); }
+.col-glyph svg{ width:19px; height:19px; }
+.col-age{
+  margin-top:8px; font-family:var(--serif); font-weight:700; font-size:14px;
+  line-height:1.4; color:var(--gold-light); letter-spacing:.01em;
+}
+.col-year{ display:block; margin-top:2px; font-size:11.5px; font-weight:400; color:var(--muted); letter-spacing:.02em; white-space:nowrap; }
+.col-rows{ margin:0; }
+.col-row{ margin-top:11px; }
+.col-row dt{
+  font-size:9.5px; font-weight:600; letter-spacing:.16em; color:var(--gold); opacity:.9;
+}
+.col-row dd{
+  margin:3px 0 0; font-size:12.8px; line-height:1.6; color:var(--txt2); word-break:keep-all;
+}
+.col-row.col-planet dd{ color:var(--txt); font-weight:500; }
+.tl-col.is-cur .col-no{ color:var(--gold-pale); }
+
+/* ---------- life opportunities (above the graph) ---------- */
+.turning{
+  margin-top:28px; padding:30px 0 32px;
+  border-top:1px solid var(--hair-gold-2); border-bottom:1px solid var(--hair-gold-2);
+}
+.turning-head{
+  display:flex; align-items:baseline; justify-content:space-between; gap:14px; flex-wrap:wrap;
+}
+.turning-title{
+  font-family:var(--serif); font-weight:700; font-size:clamp(19px, 2.2vw, 23px);
+  letter-spacing:.02em; color:var(--gold-light);
+}
+.turning-en{
+  font-family:var(--pf); font-style:italic; font-size:12.5px; letter-spacing:.06em; color:var(--muted);
+}
+.turning-grid{
+  display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); margin-top:28px;
+}
+.turn-item{ padding:0 26px; border-left:1px solid var(--hair-gold); min-width:0; }
+.turn-item:first-child{ border-left:none; padding-left:2px; }
+.turn-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.turn-no{ font-family:var(--pf); font-size:13px; letter-spacing:.1em; color:var(--gold); }
+.turn-glyph{ line-height:0; filter:drop-shadow(0 0 6px currentColor); }
+.turn-glyph svg{ width:18px; height:18px; }
+.turn-kicker{ margin-top:12px; font-size:11.5px; font-weight:600; letter-spacing:.06em; color:var(--muted); }
+.turn-title{
+  margin-top:7px; font-family:var(--serif); font-weight:700; font-size:16.5px; line-height:1.48;
+  color:var(--txt); word-break:keep-all;
+}
+.turn-item.is-peak .turn-title{ color:var(--gold-pale); text-shadow:0 0 22px rgba(212,175,106,.38); }
+.turn-desc{ margin-top:9px; font-size:13px; line-height:1.72; color:var(--txt2); word-break:keep-all; }
+
+.chart-footnote{
+  margin-top:20px; font-size:11.8px; line-height:1.75; color:var(--muted); word-break:keep-all;
+}
+
+/* ---------- 12-house chart (dark) ---------- */
+.house-panel{ margin-top:66px; padding-top:36px; border-top:1px solid var(--hair-gold); }
+.chart-meta{ margin-top:12px; font-size:12.5px; line-height:1.7; color:var(--muted); }
 .chart-notice{
-  margin:0 2px 10px; padding:11px 13px; border-radius:12px; border:1px dashed var(--gold-deep);
-  background:var(--parchment); color:var(--ink); font-size:12.5px; line-height:1.62; font-weight:500;
+  margin-top:14px; padding:12px 0; border-top:1px solid var(--hair-gold); border-bottom:1px solid var(--hair-gold);
+  font-size:12.8px; line-height:1.7; color:var(--txt2);
 }
-.chart-notice b{ color:var(--burgundy); font-weight:700; }
-.chart-wrap{ width:100%; max-width:430px; margin:0 auto; }
+.chart-notice b{ color:var(--gold-light); font-weight:600; }
+.chart-wrap{ max-width:560px; margin:20px auto 0; }
 .chart-wrap svg{ width:100%; height:auto; }
 .chart-wrap text{ font-family:var(--sans); }
 .chart-key{
-  display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; margin:6px 0 8px;
-  font-size:11.5px; color:var(--stone); font-weight:600; line-height:1.5;
+  display:flex; justify-content:center; flex-wrap:wrap; gap:22px; margin-top:12px;
+  font-size:11.5px; color:var(--muted);
 }
-.chart-key i{ display:inline-block; vertical-align:-1px; margin-right:5px; }
-.chart-key .key-asc{ width:9px; height:9px; border-radius:50%; background:var(--emerald); }
-.chart-key .key-now{ width:16px; height:10px; border-radius:3px; background:rgba(201,164,92,.55); border:1px solid var(--gold-deep); }
-
-.table-wrap{ margin-top:2px; border-top:1px solid rgba(201,164,92,.55); }
-.house-table{ width:100%; table-layout:fixed; border-collapse:collapse; font-size:12.5px; line-height:1.45; }
-.house-table col.col-h{ width:14%; }
-.house-table col.col-area{ width:24%; }
-.house-table col.col-sign{ width:23%; }
-.house-table col.col-planets{ width:39%; }
+.chart-key span{ display:inline-flex; align-items:center; gap:7px; }
+.key{ width:7px; height:7px; border-radius:50%; display:inline-block; }
+.key-asc{ background:var(--emerald); box-shadow:0 0 8px var(--emerald); }
+.key-now{ background:var(--gold); box-shadow:0 0 8px var(--gold); }
+.table-wrap{ margin-top:26px; overflow-x:auto; }
+.house-table{ width:100%; border-collapse:collapse; min-width:520px; }
 .house-table th{
-  padding:8px 4px 6px; text-align:left; font-size:11.5px; font-weight:700; color:var(--stone);
-  letter-spacing:.01em; white-space:nowrap; border-bottom:1px solid rgba(168,131,61,.7);
+  padding:10px 10px; text-align:left; font-size:10.5px; font-weight:600; letter-spacing:.16em;
+  color:var(--gold); border-bottom:1px solid var(--hair-gold-2); white-space:nowrap;
 }
-.house-table td{ padding:8px 4px; border-bottom:1px solid rgba(201,164,92,.30); vertical-align:top; color:var(--ink); }
-.house-table tr:last-child td{ border-bottom:none; }
-.house-table tr.is-asc td{ background:rgba(43,106,88,.05); }
-.house-table .ht-h{ font-family:var(--serif); font-weight:700; font-size:13.5px; color:var(--burgundy); white-space:nowrap; }
-.house-table .ht-area{ font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
-.house-table .ht-sign{ font-weight:700; color:var(--emerald); white-space:nowrap; font-size:12px; }
-.house-table .ht-planets{ min-width:0; }
-.p-chip{
-  display:inline-block; margin:0 3px 3px 0; padding:1px 6px; border-radius:999px;
-  background:var(--parchment); border:1px solid rgba(201,164,92,.55);
-  font-size:12px; font-weight:700; color:var(--ink); white-space:nowrap; line-height:1.5;
+.house-table td{
+  padding:11px 10px; font-size:13.3px; color:var(--txt2); border-bottom:1px solid var(--hair);
+  vertical-align:middle;
 }
-.p-chip.p-asc{ background:var(--emerald); border-color:var(--emerald); color:var(--ivory); }
-.p-chip.p-now{ background:rgba(201,164,92,.30); border-color:var(--gold-deep); color:var(--burgundy); }
-.ht-empty{ color:var(--stone); }
-.chart-note{ margin:12px 2px 0; font-size:12px; line-height:1.6; color:var(--stone); }
+.house-table tr.is-asc td{ color:var(--txt); }
+.ht-h{ font-family:var(--pf); font-size:13px; color:var(--gold); white-space:nowrap; }
+.ht-area{ color:var(--muted); white-space:nowrap; }
+.ht-sign{ font-family:var(--serif); font-weight:600; color:var(--txt); white-space:nowrap; }
+.p-chip{ display:inline-block; margin:2px 4px 2px 0; font-weight:500; color:var(--txt2); white-space:nowrap; }
+.p-chip.p-asc{ color:var(--emerald); font-weight:700; }
+.p-chip.p-now{ color:var(--gold-pale); font-weight:700; text-shadow:0 0 12px rgba(212,175,106,.5); }
+.p-chip.p-asc.p-now{ color:var(--gold-pale); }
+.ht-empty{ color:rgba(142,154,171,.6); }
+.chart-note{ margin-top:20px; font-size:11.8px; line-height:1.7; color:var(--muted); }
 
-/* ---------- actions ---------- */
-.actions-stack{ display:grid; gap:4px; margin-top:18px; }
-.actions-stack .link-btn{ justify-self:center; }
+/* ---------- epilogue & actions ---------- */
+.epilogue{
+  margin:70px auto 0; max-width:780px; text-align:center;
+  padding:40px 0 38px; border-top:1px solid var(--hair-gold); border-bottom:1px solid var(--hair-gold);
+}
+.pq-label{ font-size:10.5px; font-weight:600; letter-spacing:.26em; color:var(--gold); }
+.epilogue-quote{
+  margin-top:18px; font-family:var(--serif); font-weight:600;
+  font-size:clamp(17px, 2.2vw, 22px); line-height:1.82; color:var(--txt); letter-spacing:.01em;
+  word-break:keep-all;
+}
+.epilogue-quote em{ font-style:normal; color:var(--gold-light); text-shadow:0 0 26px rgba(212,175,106,.3); }
+.actions-stack{
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  max-width:440px; margin:48px auto 0;
+}
 .copy-fallback{
-  margin-top:8px; padding:12px 14px; border-radius:14px; border:1px dashed var(--gold-deep); background:var(--parchment);
+  width:100%; padding:12px 0; border-top:1px solid var(--hair-gold); border-bottom:1px solid var(--hair-gold);
+  font-size:12px; color:var(--muted);
 }
-.copy-fallback span{ display:block; font-size:12px; font-weight:700; color:var(--stone); margin-bottom:4px; }
-.copy-fallback code{ display:block; font-size:13px; line-height:1.6; color:var(--ink); word-break:break-all; -webkit-user-select:all; user-select:all; }
-
-/* ---------- wide screens ---------- */
-@media (min-width: 900px){
-  .wrap{ max-width:1080px; padding:30px 32px 64px; }
-  .wrap-form{ max-width:860px; }
-  .topbar-in{ max-width:1080px; padding:0 24px; }
-  .arch-head-in{ max-width:1080px; padding:0 26px; }
-  .cover-frame{ max-width:460px; padding:162px 30px 50px; }
-  .emblem{ width:124px; height:124px; }
-
-  #infoForm{ display:grid; grid-template-columns:1fr 1fr; column-gap:24px; align-items:start; }
-  #infoForm .field-span{ grid-column:1 / -1; }
-  #infoForm .example-row{ margin-top:0; }
-
-  .result-head{ padding-top:20px; }
-  .result-grid{ grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); gap:26px; align-items:start; }
-  .result-grid .panel{ padding:18px 18px 14px; }
-  .graph-panel{ position:sticky; top:136px; }
-  .sec-tabs{ max-width:560px; }
-  .actions-stack{ max-width:440px; margin-left:auto; margin-right:auto; }
+.copy-fallback span{ display:block; margin-bottom:4px; letter-spacing:.08em; }
+.copy-fallback code{ display:block; color:var(--txt2); word-break:break-all; font-size:12.5px; }
+.wrap-result > .fine-print{ margin-top:26px; }
+.site-foot{
+  display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;
+  margin-top:44px; padding-top:22px; border-top:1px solid var(--hair);
+  font-size:11.5px; color:var(--muted); letter-spacing:.03em;
 }
+.foot-brand{ font-family:var(--pf); letter-spacing:.3em; color:var(--gold-light); }
 
-@media (max-width: 360px){
-  .pill-radio span{ font-size:14px; padding:8px 2px; }
-  .badge{ font-size:12.5px; padding:4px 10px; }
-  .sec-tab{ font-size:13.5px; }
-  .house-table{ font-size:12px; }
-  .house-table td, .house-table th{ padding-left:3px; padding-right:3px; }
-  .house-table .ht-sign{ font-size:11px; }
+.toast{
+  position:fixed; left:50%; bottom:28px; transform:translate(-50%, 16px);
+  max-width:calc(100vw - 32px); padding:12px 20px;
+  background:#162033; border:1px solid var(--hair-gold-2); color:var(--txt);
+  font-size:13.5px; line-height:1.5; text-align:center;
+  opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+  z-index:80; box-shadow:0 12px 40px rgba(0,0,0,.5);
 }
-@media (max-width: 330px){
-  .house-table .ht-sign{ font-size:10.5px; }
-}
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
 
-@media (prefers-reduced-motion: reduce){
-  *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1120px){
+  .tl-cols{ grid-template-columns:repeat(5, minmax(0,1fr)); }
+  .tl-col{ border-left:1px solid var(--hair-gold); border-top:1px solid var(--hair); padding:16px 12px 14px 14px; }
+  .tl-col:nth-child(-n+5){ border-top:none; }
+  .tl-col:nth-child(5n+1){ border-left:none; padding-left:2px; }
+  .tl-col:first-child{ border-top:none; }
+  .turning-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); row-gap:30px; }
+  .turn-item:nth-child(odd){ border-left:none; padding-left:2px; }
+  .turn-item:nth-child(even){ padding-left:22px; }
+}
+@media (max-width: 900px){
+  .cover-inner{ grid-template-columns:1fr; gap:36px; padding-left:0; }
+  .cover-rail{ display:none; }
+  .screen-cover{ padding:56px 22px 44px; }
+  .cover-visual{ padding-left:0; }
+  .mini-curve{ max-width:420px; }
+  .cover-index{ max-width:none; }
+  .tl-canvas{ min-width:940px; }
+  .tl-hint{ display:flex; }
+  .tl-cols{ display:block; border-top:1px solid var(--hair-gold-2); margin-top:22px; }
+  .tl-col, .tl-col:first-child{
+    border-left:none; border-top:1px solid var(--hair); padding:18px 4px 20px;
+  }
+  .tl-col:first-child{ border-top:none; }
+  .tl-col.is-active{ background:linear-gradient(90deg, rgba(212,175,106,.09) 0%, rgba(212,175,106,0) 72%); }
+  .col-name{ display:inline; }
+  .col-glyph svg{ width:22px; height:22px; }
+  .col-age{ font-size:16.5px; margin-top:10px; }
+  .col-year{ display:inline; margin-left:8px; font-size:12.5px; }
+  .col-rows{ margin-top:4px; }
+  .col-row{ display:flex; gap:10px; margin-top:9px; align-items:baseline; }
+  .col-row dt{ flex:none; width:72px; font-size:10px; padding-top:2px; }
+  .col-row dd{ margin:0; font-size:14px; line-height:1.68; color:var(--txt2); }
+  .col-row.col-planet dd{ font-size:14px; }
+}
+@media (max-width: 760px){
+  .wrap-result{ padding:30px 16px 52px; }
+  .wrap-form{ padding:26px 16px 60px; }
+  .wrap{ padding-left:16px; padding-right:16px; }
+  .metric-band{ grid-template-columns:1fr; padding:6px 0; }
+  .metric-item{ border-left:none; padding:16px 2px; }
+  .metric-item + .metric-item{ border-top:1px solid var(--hair); }
+  .metric-rule{ margin:7px 0 9px; }
+  .sec-tabs{ gap:20px; }
+  .sec-tab{ font-size:13px; padding:14px 2px 12px; }
+  .sec-tab .tab-label{ white-space:nowrap; }
+  .turning-grid{ grid-template-columns:1fr; row-gap:26px; }
+  .turn-item, .turn-item:nth-child(even){ border-left:none; padding-left:2px; }
+  .turn-item + .turn-item{ border-top:1px solid var(--hair); padding-top:24px; }
+  .house-table{ min-width:460px; }
+  .house-table td{ font-size:12.8px; padding:10px 8px; }
+  .epilogue{ margin-top:54px; padding:32px 4px; }
+  .result-head{ padding-bottom:20px; }
+  .badge-row{ gap:10px; }
+  .badge-sep{ display:none; }
+  .tl-hint{ font-size:11.5px; }
+  .site-foot{ justify-content:center; text-align:center; }
+}
+@media (max-width: 380px){
+  .seg-pills{ gap:6px; }
+  .pill-radio span{ font-size:13.5px; }
 }
 </style>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
-<!-- inline SVG sprite (no external requests) -->
+<!-- inline SVG sprite: UI icons + planetary glyphs -->
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M14.6 5.2 7.8 12l6.8 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.6" y="8.6" width="10.8" height="10.8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.4 8.6V6.6a2 2 0 0 0-2-2H6.6a2 2 0 0 0-2 2v6.8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M14.6 5.2 7.8 12l6.8 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.6" y="8.6" width="10.8" height="10.8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.4 8.6V6.6a2 2 0 0 0-2-2H6.6a2 2 0 0 0-2 2v6.8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+
+    <!-- Planetary glyphs: crisp inline vector strokes (24×24), colored via currentColor -->
+    <symbol id="gl-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="5.4"/>
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="gl-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 3.6 A8.8 8.8 0 1 0 16 20.4 Q6.6 12 16 3.6 Z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="gl-mars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9.8" cy="14.2" r="5.3"/>
+      <path d="M13.6 10.4 19.6 4.4 M14.6 4.4 H19.6 V9.4"/>
+    </symbol>
+    <symbol id="gl-venus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8.8" r="5.2"/>
+      <path d="M12 14 V21.4 M8.4 17.8 H15.6"/>
+    </symbol>
+    <symbol id="gl-mercury" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12.6" r="4.6"/>
+      <path d="M12 17.2 V21.6 M8.9 19.4 H15.1"/>
+      <path d="M8.6 4.2 Q12 7.2 15.4 4.2 M12 3.2 V8"/>
+    </symbol>
+    <symbol id="gl-jupiter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13.6 12.7 V21.4 M9.2 14.6 H18"/>
+      <path d="M13.6 12.7 C13.6 5.4 6.2 5.2 6.2 9.4 C6.2 12.3 9.5 12.9 13.6 12.7"/>
+    </symbol>
+    <symbol id="gl-saturn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11.6 5.4 V21.2 M8 10.2 H15.2"/>
+      <path d="M11.6 5.4 C14 3.4 17.6 4.4 16.6 7.4"/>
+    </symbol>
+    <symbol id="gl-rahu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 19.2 V11.4 A5.6 5.6 0 0 1 18.2 11.4 V19.2"/>
+      <path d="M4.4 19.2 H11.2"/>
+    </symbol>
+    <symbol id="gl-ketu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 4.8 V12.6 A5.6 5.6 0 0 0 18.2 12.6 V4.8"/>
+      <path d="M4.4 4.8 H11.2"/>
+    </symbol>
   </defs>
 </svg>
 
 <!-- ===================== 01 표지 ===================== -->
 <main id="screen-1" class="screen screen-cover" data-step="1">
-  <div class="cover-frame">
-    <svg class="cover-arch" viewBox="0 0 400 170" aria-hidden="true">
-      <defs>
-        <linearGradient id="archFade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#C9A45C" stop-opacity=".26"/>
-          <stop offset="1" stop-color="#C9A45C" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <path d="M0 170 C12 128 26 96 46 76 Q60 36 100 42 Q118 12 156 24 Q176 6 200 16 Q224 6 244 24 Q282 12 300 42 Q340 36 354 76 C374 96 388 128 400 170 Z" fill="url(#archFade)"/>
-      <path d="M0 170 C12 128 26 96 46 76 Q60 36 100 42 Q118 12 156 24 Q176 6 200 16 Q224 6 244 24 Q282 12 300 42 Q340 36 354 76 C374 96 388 128 400 170" fill="none" stroke="#C9A45C" stroke-width="1.6"/>
-      <path d="M16 170 C26 132 38 106 56 86 Q70 52 104 56 Q122 28 158 37 Q178 21 200 30 Q222 21 242 37 Q278 28 296 56 Q330 52 344 86 C362 106 374 132 384 170" fill="none" stroke="#C9A45C" stroke-width=".8" opacity=".6"/>
-      <g fill="#C9A45C">
-        <circle cx="46" cy="76" r="2"/><circle cx="100" cy="42" r="2"/><circle cx="156" cy="24" r="2"/><circle cx="200" cy="16" r="2.4"/>
-        <circle cx="244" cy="24" r="2"/><circle cx="300" cy="42" r="2"/><circle cx="354" cy="76" r="2"/>
-        <path d="M200 4l1.8 5-1.8 5-1.8-5z"/>
-      </g>
-    </svg>
-
-    <div class="cover-inner">
-      <svg class="emblem" viewBox="0 0 120 120" aria-hidden="true">
-        <defs>
-          <path id="emb-ray" d="M60 5 L62.6 17 L60 22 L57.4 17 Z"/>
-        </defs>
-        <g fill="none" stroke="currentColor" stroke-width="1">
-          <circle cx="60" cy="60" r="47" opacity=".85"/>
-          <circle cx="60" cy="60" r="40" stroke-width=".8" stroke-dasharray="1.5 4.5" opacity=".8"/>
-          <circle cx="60" cy="60" r="27" opacity=".7"/>
-        </g>
-        <g fill="currentColor">
-          <use href="#emb-ray"/><use href="#emb-ray" transform="rotate(22.5 60 60)"/><use href="#emb-ray" transform="rotate(45 60 60)"/><use href="#emb-ray" transform="rotate(67.5 60 60)"/>
-          <use href="#emb-ray" transform="rotate(90 60 60)"/><use href="#emb-ray" transform="rotate(112.5 60 60)"/><use href="#emb-ray" transform="rotate(135 60 60)"/><use href="#emb-ray" transform="rotate(157.5 60 60)"/>
-          <use href="#emb-ray" transform="rotate(180 60 60)"/><use href="#emb-ray" transform="rotate(202.5 60 60)"/><use href="#emb-ray" transform="rotate(225 60 60)"/><use href="#emb-ray" transform="rotate(247.5 60 60)"/>
-          <use href="#emb-ray" transform="rotate(270 60 60)"/><use href="#emb-ray" transform="rotate(292.5 60 60)"/><use href="#emb-ray" transform="rotate(315 60 60)"/><use href="#emb-ray" transform="rotate(337.5 60 60)"/>
-        </g>
-        <g fill="currentColor">
-          <path d="M60 26l3.4 5-3.4 5-3.4-5z"/>
-          <path d="M60 94l3.4-5-3.4-5-3.4 5z"/>
-          <path d="M26 60l5-3.4 5 3.4-5 3.4z"/>
-          <path d="M94 60l-5-3.4-5 3.4 5 3.4z"/>
-        </g>
-        <path d="M65 40 A21 21 0 1 0 82 69 A16.5 16.5 0 1 1 65 40 Z" fill="currentColor"/>
-        <path d="M59.5 51 l2.7 7.6 7.6 2.7 -7.6 2.7 -2.7 7.6 -2.7 -7.6 -7.6 -2.7 7.6 -2.7z" fill="#4A1922"/>
-        <g fill="currentColor"><circle cx="90" cy="38" r="1.6"/><circle cx="32" cy="42" r="1.4"/><circle cx="92" cy="86" r="1.3"/><circle cx="28" cy="82" r="1.5"/></g>
-      </svg>
-
-      <h1 class="cover-title">Dasha Graph</h1>
+  <div class="cover-rail" aria-hidden="true"><span>DASHA GRAPH — 01 · 나의 인생 대운 이야기</span></div>
+  <div class="cover-inner">
+    <div class="cover-copy">
+      <p class="cover-kicker kick gold">VEDIC ASTROLOGY · 인도 베딕 점성술</p>
+      <div class="cover-rule" aria-hidden="true"></div>
+      <h1 class="cover-title">Dasha <em>Graph</em></h1>
       <p class="cover-sub">나의 인생 대운 그래프</p>
-      <p class="cover-tag">인도 베딕 점성술 · 나의 100년 날씨</p>
+      <p class="cover-tag">태어난 순간의 하늘에서 시작되는, 120년의 계절 이야기. 깊은 밤하늘 위에 빛나는 곡선으로 내 인생의 흐름을 한눈에 읽어 보세요.</p>
       <span class="cover-free">✦ 무료 그래프 · 12하우스 차트</span>
+      <div class="cover-cta">
+        <button class="btn btn-cover btn-block" id="btnStart" type="button">무료로 그래프 · 하우스 차트 보기 <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="cover-note">회원가입 없이 · 설치 없이 · 바로 무료로</p>
+      </div>
+    </div>
 
-      <svg class="mini-curve" viewBox="0 0 300 128" aria-hidden="true">
+    <div class="cover-visual">
+      <svg class="mini-curve" viewBox="0 0 520 210" aria-hidden="true">
         <defs>
-          <linearGradient id="mcFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#C9A45C" stop-opacity=".4"/>
-            <stop offset="1" stop-color="#C9A45C" stop-opacity="0"/>
+          <linearGradient id="mcStroke" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#C85A72"/>
+            <stop offset=".28" stop-color="#E3B35E"/>
+            <stop offset=".55" stop-color="#4FBB9A"/>
+            <stop offset=".8" stop-color="#7A9CD4"/>
+            <stop offset="1" stop-color="#9AA8BE"/>
           </linearGradient>
-          <path id="mcLotus" d="M0 0 C-5 -8 -4 -14 0 -18 C4 -14 5 -8 0 0 Z M0 0 C-8 -3 -13 -9 -14 -16 C-7 -15 -2 -9 0 0 Z M0 0 C8 -3 13 -9 14 -16 C7 -15 2 -9 0 0 Z" fill="none" stroke="#C9A45C" stroke-width="1.1" stroke-linejoin="round"/>
+          <linearGradient id="mcFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#D4AF6A" stop-opacity=".20"/>
+            <stop offset="1" stop-color="#D4AF6A" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="mcGlow" x="-20%" y="-60%" width="140%" height="220%">
+            <feGaussianBlur stdDeviation="5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <radialGradient id="mcHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#D4AF6A" stop-opacity=".6"/>
+            <stop offset="1" stop-color="#D4AF6A" stop-opacity="0"/>
+          </radialGradient>
         </defs>
-        <g stroke="#C9A45C" stroke-width=".5" opacity=".24">
-          <line x1="14" y1="40" x2="292" y2="40"/><line x1="14" y1="70" x2="292" y2="70"/><line x1="14" y1="100" x2="292" y2="100"/>
+        <g fill="#F4EFE6">
+          <circle cx="42" cy="30" r="1.2" opacity=".55"/><circle cx="96" cy="72" r="1" opacity=".4"/>
+          <circle cx="150" cy="22" r="1.5" opacity=".6" fill="#E3B35E"/><circle cx="212" cy="58" r="1" opacity=".45"/>
+          <circle cx="268" cy="18" r="1.1" opacity=".5" fill="#7A9CD4"/><circle cx="318" cy="70" r="1" opacity=".4"/>
+          <circle cx="372" cy="26" r="1.4" opacity=".62" fill="#E3B35E"/><circle cx="430" cy="52" r="1" opacity=".45"/>
+          <circle cx="486" cy="24" r="1.2" opacity=".55"/><circle cx="62" cy="132" r="1" opacity=".35"/>
+          <circle cx="252" cy="142" r="1" opacity=".35"/><circle cx="470" cy="132" r="1.1" opacity=".4" fill="#4FBB9A"/>
         </g>
-        <path d="M14 100 C40 86 52 62 72 60 C88 58 92 82 110 86 C130 90 136 62 158 48 C180 34 192 48 210 58 C230 70 238 44 256 30 C266 22 280 26 292 36 L292 106 L14 106 Z" fill="url(#mcFill)"/>
-        <path d="M14 100 C40 86 52 62 72 60 C88 58 92 82 110 86 C130 90 136 62 158 48 C180 34 192 48 210 58 C230 70 238 44 256 30 C266 22 280 26 292 36" fill="none" stroke="#C9A45C" stroke-width="2" stroke-linecap="round"/>
-        <line x1="14" y1="106" x2="292" y2="106" stroke="#C9A45C" stroke-width=".8" opacity=".7"/>
-        <g transform="translate(72 60)"><use href="#mcLotus"/></g>
-        <g transform="translate(158 48) scale(.85)"><use href="#mcLotus"/></g>
-        <g transform="translate(256 30) scale(.72)"><use href="#mcLotus"/></g>
-        <g fill="#C9A45C">
-          <circle cx="72" cy="60" r="2"/><circle cx="158" cy="48" r="2"/><circle cx="256" cy="30" r="2"/>
-          <circle cx="40" cy="34" r="1.2" opacity=".7"/><circle cx="206" cy="24" r="1.2" opacity=".7"/><circle cx="120" cy="24" r="1.2" opacity=".7"/>
+        <g stroke="#D4AF6A" stroke-width=".6" opacity=".16">
+          <line x1="10" y1="168" x2="510" y2="168"/>
         </g>
-        <path d="M122 22 A9 9 0 1 0 134 34 A7 7 0 1 1 122 22 Z" fill="#C9A45C" opacity=".9"/>
-        <path d="M188 16 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#C9A45C" opacity=".85"/>
+        <path d="M12 150 C48 142 66 108 98 102 C132 96 146 126 182 128 C216 130 228 82 262 70 C294 59 310 96 340 100 C370 104 384 58 416 48 C446 39 470 62 508 54 L508 174 L12 174 Z" fill="url(#mcFill)"/>
+        <path d="M12 150 C48 142 66 108 98 102 C132 96 146 126 182 128 C216 130 228 82 262 70 C294 59 310 96 340 100 C370 104 384 58 416 48 C446 39 470 62 508 54" fill="none" stroke="url(#mcStroke)" stroke-width="2.6" stroke-linecap="round" filter="url(#mcGlow)"/>
+        <line x1="12" y1="168" x2="508" y2="168" stroke="#D4AF6A" stroke-width=".8" opacity=".42"/>
+        <circle cx="262" cy="70" r="26" fill="url(#mcHalo)" opacity=".55"/>
+        <g transform="translate(246 54) scale(.67)" style="color:#4FBB9A"><use href="#gl-jupiter" width="24" height="24"/></g>
+        <circle cx="262" cy="70" r="5" fill="none" stroke="#C85A72" stroke-width="1.6"/>
+        <circle cx="262" cy="70" r="2.2" fill="#D4AF6A"/>
+        <g transform="translate(96 92) scale(.55)" style="color:#C85A72"><use href="#gl-venus" width="24" height="24"/></g>
+        <g transform="translate(416 38) scale(.55)" style="color:#9AA8BE"><use href="#gl-moon" width="24" height="24"/></g>
       </svg>
       <div class="cover-scale" aria-hidden="true"><span>0세</span><span>50세</span><span>100세</span></div>
 
-      <button class="btn btn-gold btn-cover" id="btnStart" type="button">무료로 그래프 · 하우스 차트 보기 <span class="arrow" aria-hidden="true">→</span></button>
-      <p class="cover-note">회원가입 없이 · 설치 없이 · 바로 무료로</p>
+      <div class="cover-index" aria-hidden="true">
+        <div class="ci"><span class="ci-n">01</span><span class="ci-t">LAGNA</span><span class="ci-v">상승궁 · 첫 장면</span></div>
+        <div class="ci"><span class="ci-n">02</span><span class="ci-t">NAKSHATRA</span><span class="ci-v">달의 별 숙소</span></div>
+        <div class="ci"><span class="ci-n">03</span><span class="ci-t">MAHADASHA</span><span class="ci-v">지금의 계절 · 대운</span></div>
+      </div>
     </div>
-
-    <svg class="corner-lotus corner-left" viewBox="0 0 120 100" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M60 96 C48 76 44 54 60 34 C76 54 72 76 60 96 Z"/>
-        <path d="M60 96 C36 84 22 64 24 42 C46 50 58 70 60 96 Z"/>
-        <path d="M60 96 C84 84 98 64 96 42 C74 50 62 70 60 96 Z"/>
-        <path d="M60 96 C30 100 10 90 2 72 C24 70 48 78 60 96 Z"/>
-        <path d="M60 96 C90 100 110 90 118 72 C96 70 72 78 60 96 Z"/>
-        <path d="M60 90 C58 72 58 56 60 44" opacity=".55"/>
-        <path d="M56 92 C42 80 33 64 30 52" opacity=".55"/>
-        <path d="M64 92 C78 80 87 64 90 52" opacity=".55"/>
-      </g>
-    </svg>
-    <svg class="corner-lotus corner-right" viewBox="0 0 120 100" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M60 96 C48 76 44 54 60 34 C76 54 72 76 60 96 Z"/>
-        <path d="M60 96 C36 84 22 64 24 42 C46 50 58 70 60 96 Z"/>
-        <path d="M60 96 C84 84 98 64 96 42 C74 50 62 70 60 96 Z"/>
-        <path d="M60 96 C30 100 10 90 2 72 C24 70 48 78 60 96 Z"/>
-        <path d="M60 96 C90 100 110 90 118 72 C96 70 72 78 60 96 Z"/>
-        <path d="M60 90 C58 72 58 56 60 44" opacity=".55"/>
-        <path d="M56 92 C42 80 33 64 30 52" opacity=".55"/>
-        <path d="M64 92 C78 80 87 64 90 52" opacity=".55"/>
-      </g>
-    </svg>
   </div>
 </main>
 
 <!-- ===================== 02 정보 입력 ===================== -->
 <main id="screen-2" class="screen screen-form" data-step="2" hidden>
   <header class="arch-head">
-    <svg class="arch-head-bg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 120 C18 98 30 76 52 63 Q70 28 112 38 Q150 6 200 8 Q250 6 288 38 Q330 28 348 63 C370 76 382 98 400 120 Z" fill="#F2E9DB"/>
-      <path d="M0 120 C18 98 30 76 52 63 Q70 28 112 38 Q150 6 200 8 Q250 6 288 38 Q330 28 348 63 C370 76 382 98 400 120" fill="none" stroke="#C9A45C" stroke-width="1.4"/>
-      <path d="M12 120 C26 102 38 84 58 72 Q74 41 113 49 Q151 20 200 21 Q249 20 287 49 Q326 41 342 72 C362 84 374 102 388 120" fill="none" stroke="#C9A45C" stroke-width=".8" opacity=".6"/>
-    </svg>
     <div class="arch-head-in">
       <button class="icon-btn" id="back2" type="button" aria-label="표지로 돌아가기"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
-      <h1 class="topbar-title">정보 입력</h1>
+      <div class="arch-brand" aria-hidden="true">DASHA GRAPH</div>
       <span aria-hidden="true"></span>
+    </div>
+    <div class="form-hero">
+      <p class="kick gold">PROLOGUE — 01 · 정보 입력</p>
+      <h1 class="form-hero-title">태어난 순간의<br><em>하늘을 적다</em></h1>
+      <p class="form-hero-sub">이름과 생년월일, 태어난 시각과 지역만 알려 주세요. 120년 대운의 흐름과 12하우스 차트를 그려 드립니다.</p>
     </div>
   </header>
 
@@ -591,11 +795,11 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
 
       <div class="field">
         <div class="field-label-row">
-          <label class="field-label" for="fBirthTime">태어난 시간</label>
-          <label class="check-inline"><input type="checkbox" id="fTimeUnknown"><span>시간 모름</span></label>
+          <label class="field-label" for="fBirthTime">태어난 시각</label>
+          <label class="check-inline"><input type="checkbox" id="fTimeUnknown"><span>시각 모름</span></label>
         </div>
         <input class="input" id="fBirthTime" name="birthTime" type="time">
-        <p class="time-unknown-note" id="timeUnknownNote" hidden>시간을 몰라도 괜찮아요. 정오(12:00) 기준으로 달(Moon)의 별자리를 참고해 계산해 드려요.</p>
+        <p class="time-unknown-note" id="timeUnknownNote" hidden>시각을 몰라도 괜찮아요. 정오(12:00) 기준으로 달(Moon)의 별자리를 참고해 계산해 드려요.</p>
       </div>
 
       <div class="field">
@@ -621,7 +825,7 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
 
       <p class="form-error field-span" id="formError" role="alert" tabindex="-1" hidden></p>
 
-      <button class="btn btn-primary btn-block field-span" id="btnCalc" type="submit"><span aria-hidden="true">✦</span> 내 그래프 &amp; 하우스 차트 보기 <span aria-hidden="true">✦</span></button>
+      <button class="btn btn-primary btn-block field-span" id="btnCalc" type="submit">✦ 내 그래프 &amp; 하우스 차트 보기 ✦</button>
       <p class="fine-print field-span">입력하신 정보는 외부로 전송되지 않고 이 페이지 안에서만 계산에 쓰여요. 가입 없이 무료로 볼 수 있어요.</p>
     </form>
   </div>
@@ -632,66 +836,112 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
   <header class="topbar">
     <div class="topbar-in">
       <button class="icon-btn" id="back3" type="button" aria-label="정보 입력으로 돌아가기"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
-      <h1 class="topbar-title">Dasha Graph</h1>
+      <h1 class="topbar-title">DASHA GRAPH</h1>
       <span aria-hidden="true"></span>
     </div>
   </header>
 
-  <div class="wrap">
+  <div class="wrap wrap-result">
     <section class="result-head">
+      <p class="kick">YOUR DASHA GRAPH — 나의 인생 대운 이야기</p>
       <h2 class="result-name" id="resName">나의 Dasha Graph</h2>
       <p class="result-birth" id="resBirth"></p>
       <div class="badge-row" id="resBadges"></div>
     </section>
 
+    <section class="metric-band" aria-label="핵심 지표 요약">
+      <div class="metric-item">
+        <div class="metric-num" aria-hidden="true">01</div>
+        <div class="metric-rule" aria-hidden="true"></div>
+        <div class="metric-label">상승궁 · 라그나</div>
+        <div class="metric-value" id="m1Value">—</div>
+        <div class="metric-sub" id="m1Sub"></div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-num" aria-hidden="true">02</div>
+        <div class="metric-rule" aria-hidden="true"></div>
+        <div class="metric-label">달의 별 숙소</div>
+        <div class="metric-value" id="m2Value">—</div>
+        <div class="metric-sub" id="m2Sub"></div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-num" aria-hidden="true">03</div>
+        <div class="metric-rule" aria-hidden="true"></div>
+        <div class="metric-label">지금의 계절 · 대운</div>
+        <div class="metric-value" id="m3Value">—</div>
+        <div class="metric-sub" id="m3Sub"></div>
+      </div>
+    </section>
+
     <nav class="sec-tabs" role="tablist" aria-label="결과 섹션 선택">
-      <button class="sec-tab active" id="tab-graph" role="tab" aria-selected="true" aria-controls="sec-graph" data-sec="graph" type="button">1~100세 대운 그래프</button>
-      <button class="sec-tab" id="tab-houses" role="tab" aria-selected="false" aria-controls="sec-houses" data-sec="houses" tabindex="-1" type="button">12하우스 차트</button>
+      <button class="sec-tab active" id="tab-graph" role="tab" aria-selected="true" aria-controls="sec-graph" data-sec="graph" type="button"><span class="tab-no">01</span><span class="tab-label">인생 대운 곡선</span></button>
+      <button class="sec-tab" id="tab-houses" role="tab" aria-selected="false" aria-controls="sec-houses" data-sec="houses" tabindex="-1" type="button"><span class="tab-no">02</span><span class="tab-label">12하우스 차트</span></button>
     </nav>
 
-    <div class="result-grid">
-      <section class="panel graph-panel sec-panel" id="sec-graph" role="tabpanel" aria-labelledby="tab-graph">
-        <div class="panel-head">
-          <h2 class="panel-title" id="graphTitle">1~100세 Dasha Graph</h2>
-          <span class="free-chip">무료 전체 공개</span>
+    <section class="panel graph-panel sec-panel" id="sec-graph" role="tabpanel" aria-labelledby="tab-graph">
+      <div class="panel-head">
+        <div>
+          <p class="kick panel-kick">VIMSHOTTARI — LIFE SEASONS</p>
+          <h2 class="panel-title" id="graphTitle">인생의 에너지 곡선</h2>
         </div>
-        <p class="graph-readout" id="graphReadout" aria-live="polite">그래프를 누르거나 좌우로 드래그해 나이별 대운과 날씨 점수를 확인해 보세요.</p>
-        <div class="graph-wrap">
-          <svg id="graphSvg" viewBox="0 0 360 312" role="img" aria-label="0세부터 100세까지의 대운 날씨 그래프"></svg>
+        <span class="panel-chip" id="dashaNowChip">지금</span>
+      </div>
+      <p class="graph-lead" id="graphLead"></p>
+
+      <section class="turning" aria-labelledby="turningTitle">
+        <div class="turning-head">
+          <h3 class="turning-title" id="turningTitle">나의 생애의 기회</h3>
+          <span class="turning-en">Life Opportunities</span>
         </div>
-        <div class="legend" id="graphLegend" role="group" aria-label="곡선 표시 선택">
-          <button class="legend-item active" data-dom="all" aria-pressed="true" type="button"><i class="swatch swatch-all"></i>전체</button>
-          <button class="legend-item active" data-dom="love" aria-pressed="true" type="button"><i class="swatch swatch-love"></i>애정</button>
-          <button class="legend-item active" data-dom="wealth" aria-pressed="true" type="button"><i class="swatch swatch-wealth"></i>재물</button>
-        </div>
-        <p class="panel-hint">범례를 누르면 곡선을 켜고 끌 수 있어요. 위쪽 컬러 밴드는 9개 대운 구간, 점선은 지금 나예요.</p>
+        <div class="turning-grid" id="turningGrid"></div>
       </section>
 
-      <section class="panel house-panel sec-panel" id="sec-houses" role="tabpanel" aria-labelledby="tab-houses">
-        <div class="panel-head">
+      <div class="tl-frame">
+        <div class="tl-scroll" id="tlScroll" tabindex="0" role="region" aria-label="0세부터 100세 이후까지의 대운 에너지 곡선. 좁은 화면에서는 좌우로 밀어 살펴볼 수 있습니다.">
+          <div class="tl-canvas">
+            <svg id="tlSvg" class="tl-svg" viewBox="0 0 1160 424" role="img" aria-label="대운 에너지 곡선"></svg>
+          </div>
+        </div>
+        <p class="tl-hint" aria-hidden="true"><i>←</i><span>좌우로 밀어 120년을 살펴보세요</span><i>→</i></p>
+      </div>
+
+      <p class="chart-footnote">※ 에너지 강도는 0~100의 참고 지표예요. 9개 대운의 점수를 부드러운 곡선으로 이은 것으로, 삶의 좋고 나쁨을 단정하지 않아요. 나이와 연도는 대운이 바뀌는 시점을 기준으로 계산했어요.</p>
+
+      <ol class="tl-cols" id="tlCols" aria-label="9개 대운 상세 정보"></ol>
+    </section>
+
+    <section class="panel house-panel sec-panel" id="sec-houses" role="tabpanel" aria-labelledby="tab-houses">
+      <div class="panel-head">
+        <div>
+          <p class="kick panel-kick">THE CHART — 북인도 다이아몬드 차트</p>
           <h2 class="panel-title" id="houseTitle">나의 12하우스 출생 차트</h2>
-          <span class="free-chip">북인도식</span>
         </div>
-        <p class="chart-meta" id="chartMeta">북인도식(North Indian) 다이아몬드 차트 · 라히리(Lahiri) 항성황도 · 정수궁(Whole Sign) 하우스</p>
-        <p class="chart-notice" id="timeUnknownChartNote" hidden><b>시간 모름 참고 안내</b> · 태어난 시간을 몰라 정오(12:00 KST) 기준으로 계산했어요. 상승궁(ASC)은 달(Moon)이 있는 별자리를 1하우스로 삼는 <b>찬드라 라그나(Chandra Lagna)</b> 참고 기준이며, 실제 상승궁과 하우스 배치는 출생 시간에 따라 달라질 수 있습니다. 차트의 <b>ASC*</b>가 이 참고 기준을 뜻해요.</p>
-        <div class="chart-wrap">
-          <svg id="houseChartSvg" viewBox="0 0 360 360" role="img" aria-label="12하우스 북인도식 출생 차트"></svg>
-        </div>
-        <div class="chart-key" aria-hidden="true">
-          <span><i class="key key-asc"></i>ASC = 상승궁(1하우스)</span>
-          <span><i class="key key-now"></i>지금 대운의 주인 행성</span>
-        </div>
-        <div class="table-wrap">
-          <table class="house-table">
-            <caption class="sr-only">12하우스별 별자리와 배치된 행성</caption>
-            <colgroup><col class="col-h"><col class="col-area"><col class="col-sign"><col class="col-planets"></colgroup>
-            <thead><tr><th scope="col">하우스</th><th scope="col">삶의 영역</th><th scope="col">별자리</th><th scope="col">행성</th></tr></thead>
-            <tbody id="houseTableBody"></tbody>
-          </table>
-        </div>
-        <p class="chart-note" id="houseNote">천체력 교차검증으로 오차를 줄인 항성황도 참고 차트입니다.</p>
-      </section>
-    </div>
+        <span class="panel-chip">북인도식</span>
+      </div>
+      <p class="chart-meta" id="chartMeta">북인도식(North Indian) 다이아몬드 차트 · 라히리(Lahiri) 항성황도 · 정수궁(Whole Sign) 하우스</p>
+      <p class="chart-notice" id="timeUnknownChartNote" hidden><b>시각 모름 참고 안내</b> · 태어난 시각을 몰라 정오(12:00 KST) 기준으로 계산했어요. 상승궁(ASC)은 달(Moon)이 있는 별자리를 1하우스로 삼는 <b>찬드라 라그나(Chandra Lagna)</b> 참고 기준이며, 실제 상승궁과 하우스 배치는 출생 시각에 따라 달라질 수 있습니다.</p>
+      <div class="chart-wrap">
+        <svg id="houseChartSvg" viewBox="0 0 360 360" role="img" aria-label="12하우스 북인도식 출생 차트"></svg>
+      </div>
+      <div class="chart-key" aria-hidden="true">
+        <span><i class="key key-asc"></i>ASC = 상승궁(1하우스)</span>
+        <span><i class="key key-now"></i>지금 대운의 주인 행성</span>
+      </div>
+      <div class="table-wrap">
+        <table class="house-table">
+          <caption class="sr-only">12하우스별 별자리와 배치된 행성</caption>
+          <colgroup><col class="col-h"><col class="col-area"><col class="col-sign"><col class="col-planets"></colgroup>
+          <thead><tr><th scope="col">하우스</th><th scope="col">삶의 영역</th><th scope="col">별자리</th><th scope="col">행성</th></tr></thead>
+          <tbody id="houseTableBody"></tbody>
+        </table>
+      </div>
+      <p class="chart-note" id="houseNote">※ 항성황도(라히리)와 정수궁 하우스 기준의 참고용 차트예요. 점성술은 전통 상징 체계로, 의학·법률·투자 판단의 근거가 아니에요.</p>
+    </section>
+
+    <section class="epilogue" aria-label="한 줄 정리">
+      <p class="pq-label">한마디로 정리하면</p>
+      <p class="epilogue-quote" id="epilogueQuote"></p>
+    </section>
 
     <div class="actions-stack">
       <button class="btn btn-outline-gold btn-block" id="btnCopy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>결과 링크 복사</button>
@@ -703,7 +953,14 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
       <p class="fine-print">복사한 링크를 열면 같은 그래프와 하우스 차트가 바로 나타나요. 링크에는 입력한 이름·출생 정보가 함께 담겨요.</p>
     </div>
 
-    <p class="fine-print">© Dasha Graph · 인도 베딕 점성술은 전통 상징 체계에 기반한 참고용 콘텐츠이며, 의학·법률·투자 판단의 근거가 아닙니다.</p>
+    <p class="fine-print" id="timeFootnote"></p>
+
+    <p class="fine-print" style="margin-top:14px;">© Dasha Graph · 인도 베딕 점성술은 전통 상징 체계에 기반한 참고용 콘텐츠이며, 의학·법률·투자 판단의 근거가 아닙니다.</p>
+
+    <footer class="site-foot">
+      <span class="foot-brand">DASHA GRAPH</span>
+      <span>나의 인생 대운 이야기 · 무료 에디션</span>
+    </footer>
   </div>
 </main>
 
@@ -712,16 +969,6 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
 <script>
 (function(){
   'use strict';
-
-  /* ============================================================
-     Dasha Graph Free — single-file script
-     - No network requests, no external assets.
-     - Simplified astronomy engine (low-precision positions + Lahiri ayanamsa)
-       for the Vimshottari dasha and the whole-sign 12-house chart.
-     - Dialogs are built into the page; copy uses document.execCommand only.
-     - Draft inputs are kept in sessionStorage (this session only), written
-       on taps/typing; nothing is written while the page loads.
-     ============================================================ */
 
   var PREFIX = 'dasha.free.v1.';
   var TODAY = (function(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
@@ -739,14 +986,14 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
   ];
 
   var LORD = {
-    ketu:    { ko:'케투', tint:'#6D5E57', scores:{ all:50, love:42, wealth:46 } },
-    venus:   { ko:'금성', tint:'#B85358', scores:{ all:72, love:86, wealth:66 } },
-    sun:     { ko:'태양', tint:'#C9A45C', scores:{ all:68, love:58, wealth:72 } },
+    ketu:    { ko:'케투', tint:'#7E7466', scores:{ all:50, love:42, wealth:46 } },
+    venus:   { ko:'금성', tint:'#76293A', scores:{ all:72, love:86, wealth:66 } },
+    sun:     { ko:'태양', tint:'#C5A059', scores:{ all:68, love:58, wealth:72 } },
     moon:    { ko:'달',   tint:'#2B6A58', scores:{ all:56, love:70, wealth:52 } },
-    mars:    { ko:'화성', tint:'#B85358', scores:{ all:72, love:60, wealth:78 } },
-    rahu:    { ko:'라후', tint:'#C9A45C', scores:{ all:86, love:72, wealth:92 } },
-    jupiter: { ko:'목성', tint:'#2B6A58', scores:{ all:80, love:76, wealth:84 } },
-    saturn:  { ko:'토성', tint:'#6D5E57', scores:{ all:58, love:52, wealth:62 } },
+    mars:    { ko:'화성', tint:'#76293A', scores:{ all:72, love:60, wealth:78 } },
+    rahu:    { ko:'라후', tint:'#B89352', scores:{ all:86, love:72, wealth:92 } },
+    jupiter: { ko:'목성', tint:'#1B3F35', scores:{ all:80, love:76, wealth:84 } },
+    saturn:  { ko:'토성', tint:'#7E7466', scores:{ all:58, love:52, wealth:62 } },
     mercury: { ko:'수성', tint:'#2B6A58', scores:{ all:66, love:62, wealth:70 } }
   };
 
@@ -772,8 +1019,10 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
 
   var DOMS = ['all', 'love', 'wealth'];
   var DOM_KO = { all:'전체', love:'애정', wealth:'재물' };
-  var CURVE_COLOR = { all:'#2B6A58', wealth:'#C9A45C', love:'#B85358' };
+  var CURVE_COLOR = { all:'#1B3F35', wealth:'#B89352', love:'#76293A' };
   var GEO = { W:360, H:312, PL:34, PR:352, PT:74, PB:282, BAND_Y:2, BAND_H:42 };
+
+  var WAVE_TINT = { ketu:'#6F665B', venus:'#76293A', sun:'#B58C3C', moon:'#2B6A58', mars:'#76293A', rahu:'#A57C33', jupiter:'#1B3F35', saturn:'#6F665B', mercury:'#2B6A58' };
 
   /* ---------------- state ---------------- */
   var state = {
@@ -1063,7 +1312,7 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
     var seed = hashString([p.birthDate, p.timeUnknown ? '시간모름' : p.birthTime, p.region === 'custom' ? p.regionCustom.trim() : p.region].join('|'));
     return {
       birth:birth, jd:jd, ayan:ayan, lagnaSign:lagnaSign, lagnaText:lagnaText, timeUnknown:!!p.timeUnknown,
-      ascSid:ascSid, planets:planets, nakshatra:nk, seed:seed, periods:periods, cur:cur,
+      ascSid:ascSid, planets:planets, nakshatra:nk, nakFrac:frac, seed:seed, periods:periods, cur:cur,
       ageExact:Math.max(0, yearsBetween(birth, TODAY)),
       ageInt:Math.max(0, fullYears(birth, TODAY)),
       curves:buildCurves(periods, seed)
@@ -1112,290 +1361,6 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
     return arr;
   }
 
-  /* ---------------- graph svg ---------------- */
-  function gx(age){ return GEO.PL + Math.max(0, Math.min(100, age)) / 100 * (GEO.PR - GEO.PL); }
-  function gy(v){ return GEO.PB - Math.max(0, Math.min(100, v)) / 100 * (GEO.PB - GEO.PT); }
-  function nf(n){ return Math.round(n * 10) / 10; }
-  function curvePath(arr){
-    var d = '';
-    for (var x = 0; x < arr.length; x++){
-      d += (x === 0 ? 'M' : ' L') + nf(gx(x)) + ' ' + nf(gy(arr[x]));
-    }
-    return d;
-  }
-  function txWidth(str, fs){
-    var w = 0;
-    for (var i = 0; i < str.length; i++){
-      var c = str.charCodeAt(i);
-      if (c === 32) w += fs * 0.32;
-      else if (c >= 0x3131 && c <= 0xD7A3) w += fs * 0.98;
-      else if (c >= 48 && c <= 57) w += fs * 0.62;
-      else if (c >= 65 && c <= 90) w += fs * 0.68;
-      else w += fs * 0.56;
-    }
-    return w;
-  }
-  function fitBandLabel(name, bw){
-    if (bw >= name.length * 11.5 + 5) return name;
-    if (bw >= 10.8) return name.charAt(0);
-    return '';
-  }
-  function buildGraphSVG(chart, opts){
-    opts = opts || {};
-    var prefix = opts.prefix || 'g';
-    var doms = ['wealth', 'love', 'all'];
-    var s = '', k, P;
-
-    s += '<defs>';
-    for (k = 0; k < doms.length; k++){
-      s += '<linearGradient id="' + prefix + '-grad-' + doms[k] + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="' + CURVE_COLOR[doms[k]] + '" stop-opacity="0.22"/>' +
-        '<stop offset="1" stop-color="' + CURVE_COLOR[doms[k]] + '" stop-opacity="0"/></linearGradient>';
-    }
-    s += '</defs>';
-
-    /* soft dasha tints across the plot */
-    for (k = 0; k < chart.periods.length; k++){
-      P = chart.periods[k];
-      if (P.startAge >= 100 || P.endAge <= 0) continue;
-      var pa0 = Math.max(0, P.startAge), pa1 = Math.min(100, P.endAge);
-      var pxs = gx(pa0), pws = Math.max(0.8, gx(pa1) - pxs);
-      s += '<rect x="' + nf(pxs) + '" y="' + GEO.PT + '" width="' + nf(pws) + '" height="' + (GEO.PB - GEO.PT) + '" fill="' + P.meta.tint + '" opacity="0.05" pointer-events="none"/>';
-    }
-
-    /* grid + y labels + x axis */
-    s += '<g pointer-events="none">';
-    var gridVals = [20, 40, 60, 80, 100];
-    for (k = 0; k < gridVals.length; k++){
-      var gvy = gy(gridVals[k]);
-      s += '<line x1="' + GEO.PL + '" y1="' + nf(gvy) + '" x2="' + GEO.PR + '" y2="' + nf(gvy) + '" stroke="#C9A45C" stroke-width=".6" stroke-dasharray="2 4" opacity="' + (gridVals[k] === 100 ? '.5' : '.36') + '"/>';
-      s += '<text x="' + (GEO.PL - 6) + '" y="' + nf(gvy + 3.4) + '" text-anchor="end" font-size="10" font-weight="600" fill="#6D5E57">' + gridVals[k] + '</text>';
-    }
-    s += '<line x1="' + GEO.PL + '" y1="' + GEO.PB + '" x2="' + GEO.PR + '" y2="' + GEO.PB + '" stroke="#A8833D" stroke-width=".8" opacity=".6"/>';
-    var ticks = [0, 20, 40, 60, 80, 100];
-    for (k = 0; k < ticks.length; k++){
-      var tx = gx(ticks[k]);
-      var anchor = ticks[k] === 0 ? 'start' : (ticks[k] === 100 ? 'end' : 'middle');
-      s += '<line x1="' + nf(tx) + '" y1="' + GEO.PB + '" x2="' + nf(tx) + '" y2="' + (GEO.PB + 4) + '" stroke="#A8833D" stroke-width=".7" opacity=".6"/>';
-      s += '<text x="' + nf(tx) + '" y="' + (GEO.PB + 17) + '" text-anchor="' + anchor + '" font-size="11" font-weight="600" fill="#6D5E57">' + ticks[k] + '세</text>';
-    }
-    s += '</g>';
-
-    /* dasha band strip (9 periods, not clickable here) */
-    for (k = 0; k < chart.periods.length; k++){
-      P = chart.periods[k];
-      if (P.startAge >= 100 || P.endAge <= 0) continue;
-      var b0 = Math.max(0, P.startAge), b1 = Math.min(100, P.endAge);
-      var bx = gx(b0), bw = Math.max(1.6, gx(b1) - bx);
-      var isCur = P.i === chart.cur;
-      var label = fitBandLabel(P.meta.ko, bw);
-      var fillOp = isCur ? '0.24' : '0.12';
-      var strokeOp = isCur ? '.8' : '.4';
-      var strokeW = isCur ? '1.1' : '.7';
-      s += '<g class="band' + (isCur ? ' current' : '') + '" pointer-events="none">';
-      s += '<rect x="' + nf(bx) + '" y="' + GEO.BAND_Y + '" width="' + nf(bw) + '" height="' + GEO.BAND_H + '" rx="5" fill="' + P.meta.tint + '" fill-opacity="' + fillOp + '" stroke="#C9A45C" stroke-opacity="' + strokeOp + '" stroke-width="' + strokeW + '"/>';
-      if (label) s += '<text x="' + nf(bx + bw / 2) + '" y="27" text-anchor="middle" font-size="' + (label.length > 1 ? 11 : 11.5) + '" font-weight="700" fill="#231A18">' + label + '</text>';
-      s += '</g>';
-    }
-
-    /* areas then curves */
-    for (k = 0; k < doms.length; k++){
-      var dk = doms[k];
-      s += '<path class="area area-' + dk + ' dom-' + dk + '" d="' + curvePath(chart.curves[dk]) + ' L ' + nf(gx(100)) + ' ' + GEO.PB + ' L ' + nf(gx(0)) + ' ' + GEO.PB + ' Z" fill="url(#' + prefix + '-grad-' + dk + ')" pointer-events="none"/>';
-    }
-    for (k = 0; k < doms.length; k++){
-      var dk2 = doms[k];
-      s += '<path class="curve curve-' + dk2 + ' dom-' + dk2 + '" d="' + curvePath(chart.curves[dk2]) + '" stroke="' + CURVE_COLOR[dk2] + '" pointer-events="none"/>';
-    }
-
-    /* explore crosshair + dots (shown while touching / dragging) */
-    s += '<g class="explore" id="' + prefix + '-explore" opacity="0" pointer-events="none">';
-    s += '<line id="' + prefix + '-ex-line" x1="' + GEO.PL + '" y1="' + GEO.PT + '" x2="' + GEO.PL + '" y2="' + GEO.PB + '" stroke="#231A18" stroke-width="1" stroke-dasharray="2 3" opacity=".55"/>';
-    for (k = 0; k < doms.length; k++){
-      var dk3 = doms[k];
-      s += '<circle class="ex-dot ex-dot-' + dk3 + ' dom-' + dk3 + '" data-dom="' + dk3 + '" cx="' + GEO.PL + '" cy="' + GEO.PB + '" r="3.4" fill="' + CURVE_COLOR[dk3] + '" stroke="#FAF5EB" stroke-width="1.4"/>';
-    }
-    s += '</g>';
-
-    /* current-age marker */
-    var cAge = Math.max(0, Math.min(100, chart.ageExact));
-    var cx = gx(cAge);
-    s += '<line class="now-line" x1="' + nf(cx) + '" y1="' + (GEO.PT - 4) + '" x2="' + nf(cx) + '" y2="' + GEO.PB + '" stroke="#6B2130" stroke-width="1.3" stroke-dasharray="3 3" pointer-events="none"/>';
-    for (k = 0; k < doms.length; k++){
-      var dk4 = doms[k];
-      var nv = valueAt(chart.curves[dk4], cAge);
-      s += '<circle class="now-dot now-dot-' + dk4 + ' dom-' + dk4 + '" cx="' + nf(cx) + '" cy="' + nf(gy(nv)) + '" r="3.8" fill="' + CURVE_COLOR[dk4] + '" stroke="#FAF5EB" stroke-width="1.6" pointer-events="none"/>';
-    }
-    var pillText = '★ 지금 ' + chart.ageInt + '세';
-    var pw = Math.ceil(txWidth(pillText, 10.5) + 16);
-    var px = Math.max(4, Math.min(GEO.W - pw - 4, cx - pw / 2));
-    var py = 48;
-    s += '<g class="now-pill" pointer-events="none">';
-    s += '<path d="M' + nf(cx - 4) + ' ' + (py + 17.5) + ' L' + nf(cx) + ' ' + (py + 22.5) + ' L' + nf(cx + 4) + ' ' + (py + 17.5) + ' Z" fill="#4A1922"/>';
-    s += '<rect x="' + nf(px) + '" y="' + py + '" width="' + nf(pw) + '" height="18" rx="9" fill="#4A1922" stroke="#C9A45C" stroke-width=".8"/>';
-    s += '<text x="' + nf(px + pw / 2) + '" y="' + (py + 12.4) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FAF5EB">' + pillText + '</text></g>';
-
-    /* floating tooltip (filled while touching / dragging) */
-    s += '<g class="g-tip" id="' + prefix + '-tip" opacity="0" pointer-events="none">';
-    s += '<rect id="' + prefix + '-tip-bg" x="0" y="0" width="120" height="60" rx="8" fill="#FFFDF7" stroke="#C9A45C" stroke-width="1"/>';
-    s += '<text id="' + prefix + '-tip-h" x="0" y="0" font-size="11.5" font-weight="800" fill="#4A1922"></text>';
-    for (k = 0; k < 3; k++){
-      s += '<circle id="' + prefix + '-tip-d' + k + '" cx="0" cy="0" r="3" fill="#2B6A58" display="none"/>';
-      s += '<text id="' + prefix + '-tip-l' + k + '" x="0" y="0" font-size="10.5" font-weight="700" fill="#231A18" display="none"></text>';
-    }
-    s += '</g>';
-
-    return s;
-  }
-
-  /* ---------------- graph interaction ---------------- */
-  function domsVisible(){
-    var arr = [];
-    for (var i = 0; i < DOMS.length; i++) if (state.doms[DOMS[i]]) arr.push(DOMS[i]);
-    return arr;
-  }
-  function resetReadout(){
-    var el = $('graphReadout');
-    if (!el) return;
-    var vis = domsVisible();
-    var names = [];
-    for (var i = 0; i < vis.length; i++) names.push(DOM_KO[vis[i]]);
-    el.innerHTML = '그래프를 누르거나 좌우로 드래그해 나이별 <b>' + names.join(' · ') + '</b> 날씨를 확인해 보세요.';
-  }
-  function hideTip(){
-    var explore = $('fg-explore');
-    if (explore) explore.setAttribute('opacity', '0');
-    var tip = $('fg-tip');
-    if (tip) tip.setAttribute('opacity', '0');
-    resetReadout();
-  }
-  function setupGraph(){
-    var svg = $('graphSvg');
-    if (!svg) return;
-    function ageFrom(ev){
-      var r = svg.getBoundingClientRect();
-      if (!r.width) return null;
-      var vx = (ev.clientX - r.left) / r.width * GEO.W;
-      return Math.max(0, Math.min(100, (vx - GEO.PL) / (GEO.PR - GEO.PL) * 100));
-    }
-    function update(ev){
-      var chart = getChart();
-      if (!chart) return;
-      var age = ageFrom(ev);
-      if (age === null) return;
-      var ageR = Math.min(100, Math.round(age));
-      var x = gx(age);
-      var P = periodAtAge(chart, age);
-      var explore = $('fg-explore'), line = $('fg-ex-line');
-      if (!explore || !line) return;
-      explore.setAttribute('opacity', '1');
-      line.setAttribute('x1', nf(x));
-      line.setAttribute('x2', nf(x));
-      var dots = svg.querySelectorAll('.ex-dot');
-      for (var i = 0; i < dots.length; i++){
-        var dom = dots[i].getAttribute('data-dom');
-        dots[i].setAttribute('cx', nf(x));
-        dots[i].setAttribute('cy', nf(gy(valueAt(chart.curves[dom], age))));
-      }
-      var vis = domsVisible();
-      var head = '만 ' + ageR + '세 · ' + P.meta.ko + ' 대운';
-      var lines = [];
-      for (var v = 0; v < vis.length; v++){
-        var d = vis[v];
-        var val = Math.round(valueAt(chart.curves[d], age));
-        lines.push({ dom:d, val:val, text:DOM_KO[d] + ' ' + val + ' · ' + scoreWord(val) });
-      }
-      /* tooltip box */
-      var fsH = 11.5, fsL = 10.5, lineH = 14;
-      var w = txWidth(head, fsH);
-      for (var l = 0; l < lines.length; l++) w = Math.max(w, txWidth(lines[l].text, fsL) + 12);
-      w = Math.ceil(w + 18); if (w < 96) w = 96;
-      var h = 9 + 15 + lines.length * lineH + 5;
-      var tx = (x < 180) ? x + 9 : x - w - 9;
-      if (tx < 4) tx = 4;
-      if (tx + w > 356) tx = 356 - w;
-      var ty = GEO.PT + 5;
-      var tip = $('fg-tip');
-      if (tip) tip.setAttribute('opacity', '1');
-      var bg = $('fg-tip-bg');
-      if (bg){
-        bg.setAttribute('x', nf(tx)); bg.setAttribute('y', nf(ty));
-        bg.setAttribute('width', nf(w)); bg.setAttribute('height', nf(h));
-      }
-      var th = $('fg-tip-h');
-      if (th){ th.setAttribute('x', nf(tx + 9)); th.setAttribute('y', nf(ty + 16)); th.textContent = head; }
-      for (var q = 0; q < 3; q++){
-        var dot = $('fg-tip-d' + q), tt = $('fg-tip-l' + q);
-        if (!dot || !tt) continue;
-        if (q < lines.length){
-          var yy = ty + 30 + q * lineH;
-          dot.setAttribute('display', 'inline'); tt.setAttribute('display', 'inline');
-          dot.setAttribute('cx', nf(tx + 12)); dot.setAttribute('cy', nf(yy - 3.5)); dot.setAttribute('fill', CURVE_COLOR[lines[q].dom]);
-          tt.setAttribute('x', nf(tx + 20)); tt.setAttribute('y', nf(yy)); tt.textContent = lines[q].text;
-        } else {
-          dot.setAttribute('display', 'none'); tt.setAttribute('display', 'none');
-        }
-      }
-      /* readout line (screen-reader friendly summary) */
-      var readout = $('graphReadout');
-      if (readout){
-        var html = '<b>만 ' + ageR + '세</b> · ' + P.meta.ko + ' 대운';
-        for (var r = 0; r < lines.length; r++){
-          html += (r === 0 ? ' — ' : ' · ') + DOM_KO[lines[r].dom] + ' <b>' + lines[r].val + '</b>';
-        }
-        readout.innerHTML = html;
-      }
-    }
-    svg.addEventListener('pointerdown', function(ev){
-      ui.dragging = true;
-      try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
-      update(ev);
-    });
-    svg.addEventListener('pointermove', function(ev){
-      if (ev.pointerType === 'mouse' || ui.dragging) update(ev);
-    });
-    svg.addEventListener('pointerup', function(ev){
-      ui.dragging = false;
-      try { svg.releasePointerCapture(ev.pointerId); } catch (e) {}
-    });
-    svg.addEventListener('pointercancel', function(){ ui.dragging = false; });
-    svg.addEventListener('pointerleave', function(ev){
-      if (ev.pointerType && ev.pointerType !== 'mouse') return;
-      if (ui.dragging) return;
-      hideTip();
-    });
-    var legs = document.querySelectorAll('#graphLegend .legend-item');
-    for (var i = 0; i < legs.length; i++){
-      legs[i].addEventListener('click', function(){
-        var d = this.getAttribute('data-dom');
-        if (state.doms[d]){
-          var others = 0;
-          for (var j = 0; j < DOMS.length; j++) if (DOMS[j] !== d && state.doms[DOMS[j]]) others++;
-          if (others === 0){ showToast('곡선은 하나 이상 켜 두어야 해요.'); return; }
-          state.doms[d] = false;
-        } else {
-          state.doms[d] = true;
-        }
-        applyDomToggles();
-        hideTip();
-      });
-    }
-  }
-  function applyDomToggles(){
-    var svg = $('graphSvg');
-    if (!svg) return;
-    var off = [];
-    for (var i = 0; i < DOMS.length; i++) if (!state.doms[DOMS[i]]) off.push(DOMS[i]);
-    svg.setAttribute('data-off', off.join(' '));
-    var btns = document.querySelectorAll('#graphLegend .legend-item');
-    for (var b = 0; b < btns.length; b++){
-      var d = btns[b].getAttribute('data-dom');
-      var on = !!state.doms[d];
-      btns[b].classList.toggle('active', on);
-      btns[b].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-  }
-
   /* ---------------- 12-house North Indian chart ---------------- */
   var HOUSE_PATH = [
     'M180 8 L266 94 L180 180 L94 94 Z',
@@ -1415,7 +1380,7 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
   function layQuadTop(n){
     var cols3 = [146, 180, 214], cols2 = [163, 197], col1 = [180];
     var rowCount = n <= 3 ? 1 : (n <= 6 ? 2 : 3);
-    var rowsY = rowCount === 1 ? [96] : (rowCount === 2 ? [84, 110] : [72, 96, 120]);
+    var rowsY = rowCount === 1 ? [98] : (rowCount === 2 ? [88, 114] : [80, 102, 124]);
     var slots = [], remaining = n, r = 0;
     while (remaining > 0 && r < rowCount){
       var cnt = Math.min(3, remaining);
@@ -1423,12 +1388,12 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
       for (var i = 0; i < cnt; i++) slots.push([xs[i], rowsY[r]]);
       remaining -= cnt; r++;
     }
-    return { head:[180, 50], hfs:9.5, fs: n > 6 ? 12 : 13, slots:slots, more: remaining > 0 ? [180, 136] : null };
+    return { mode:'single', head:[180, 57], hfs:9.2, sfs:10.4, fs: n > 6 ? 12 : 13, slots: slots, more: remaining > 0 ? [180, 144] : null };
   }
   function layQuadLeft(n){
     var cols3 = [60, 94, 128], cols2 = [77, 111], col1 = [94];
     var rowCount = n <= 3 ? 1 : (n <= 6 ? 2 : 3);
-    var rowsY = rowCount === 1 ? [180] : (rowCount === 2 ? [160, 200] : [156, 180, 204]);
+    var rowsY = rowCount === 1 ? [186] : (rowCount === 2 ? [170, 206] : [167, 189, 211]);
     var slots = [], remaining = n, r = 0;
     while (remaining > 0 && r < rowCount){
       var cnt = Math.min(3, remaining);
@@ -1436,70 +1401,509 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
       for (var i = 0; i < cnt; i++) slots.push([xs[i], rowsY[r]]);
       remaining -= cnt; r++;
     }
-    return { head:[94, 132], hfs:9.5, fs: n > 6 ? 12 : 13, slots:slots, more: remaining > 0 ? [94, 222] : null };
+    return { mode:'single', head:[94, 146], hfs:9.2, sfs:10.4, fs: n > 6 ? 12 : 13, slots: slots, more: remaining > 0 ? [94, 230] : null };
   }
   function layCorner(n){
-    if (n <= 1) return { head:[94, 34], hfs:9.5, fs:13, slots: n === 1 ? [[94, 56]] : [], more:null };
-    if (n === 2) return { head:[94, 34], hfs:9.5, fs:13, slots: [[80, 56], [108, 56]], more:null };
-    if (n === 3) return { head:[94, 30], hfs:9.5, fs:12, slots: [[66, 50], [94, 50], [122, 50]], more:null };
-    if (n === 4) return { head:[94, 28], hfs:9.5, fs:11.5, slots: [[66, 46], [94, 46], [122, 46], [94, 68]], more:null };
-    return { head:[94, 26], hfs:9.5, fs:11.5, slots: [[66, 44], [94, 44], [122, 44], [82, 66], [106, 66]], more: n > 5 ? [94, 84] : null };
+    if (n <= 1) return { mode:'single', head:[94, 35], hfs:9.2, sfs:10.4, fs:13, slots: n === 1 ? [[94, 58]] : [], more:null };
+    if (n === 2) return { mode:'single', head:[94, 35], hfs:9.2, sfs:10.4, fs:13, slots: [[76, 58], [112, 58]], more:null };
+    if (n === 3) return { mode:'single', head:[94, 31], hfs:9.2, sfs:10.4, fs:12, slots: [[68, 54], [94, 54], [120, 54]], more:null };
+    if (n === 4) return { mode:'single', head:[94, 29], hfs:9.2, sfs:10.4, fs:11.5, slots: [[64, 51], [95, 51], [126, 51], [94, 73]], more:null };
+    return { mode:'single', head:[94, 26], hfs:9.2, sfs:10.4, fs:10.8, slots: [[63, 47], [95, 47], [127, 47], [80, 66], [108, 66]], more: n > 5 ? [94, 86] : null };
   }
   function laySide(n){
-    var ys;
-    if (n <= 1) ys = [108];
-    else if (n === 2) ys = [94, 120];
-    else if (n === 3) ys = [86, 108, 130];
-    else if (n === 4) ys = [84, 102, 120, 138];
-    else if (n === 5) ys = [82, 97, 112, 127, 142];
-    else ys = [78, 92, 106, 120, 134];
-    var slots = [];
-    var cnt = Math.min(n, 5);
-    for (var i = 0; i < cnt; i++) slots.push([29, ys[i]]);
-    return { head:[32, 64], hfs:9, fs: n >= 5 ? 11.5 : 12.5, slots:slots, more: n > 5 ? [22, 150] : null };
+    var slots, more = null, fs;
+    if (n <= 0){ slots = []; fs = 12.5; }
+    else if (n === 1){ slots = [[30, 121]]; fs = 12.5; }
+    else if (n === 2){ slots = [[27, 121], [27, 140]]; fs = 12.5; }
+    else {
+      slots = [[23, 120], [48, 120], [27, 138]];
+      fs = 10.0;
+      if (n > 3) more = [19, 155];
+    }
+    return { mode:'double', num:[46, 84], sign:[46, 100], hfs:9.4, sfs:10.4, fs: fs, slots: slots.slice(0, Math.min(n, 3)), more: more };
   }
   function houseLayout(idx, n){
-    var fx = false, fy = false, L;
-    if (idx === 0){ L = layQuadTop(n); }
-    else if (idx === 6){ L = layQuadTop(n); fy = true; }
-    else if (idx === 3){ L = layQuadLeft(n); }
-    else if (idx === 9){ L = layQuadLeft(n); fx = true; }
-    else if (idx === 1){ L = layCorner(n); }
-    else if (idx === 11){ L = layCorner(n); fx = true; }
-    else if (idx === 5){ L = layCorner(n); fy = true; }
-    else if (idx === 7){ L = layCorner(n); fx = true; fy = true; }
-    else if (idx === 2){ L = laySide(n); }
-    else if (idx === 10){ L = laySide(n); fx = true; }
-    else if (idx === 4){ L = laySide(n); fy = true; }
-    else { L = laySide(n); fx = true; fy = true; }
-    function pt(p){ return [fx ? 360 - p[0] : p[0], fy ? 360 - p[1] : p[1]]; }
+    var isRight = (idx === 7 || idx === 8 || idx === 9 || idx === 10 || idx === 11);
+    var isBottom = (idx === 4 || idx === 5 || idx === 6 || idx === 7 || idx === 8);
+    function pt(p){ return [isRight ? 360 - p[0] : p[0], isBottom ? 360 - p[1] : p[1]]; }
+    var L;
+    if (idx === 0 || idx === 6) L = layQuadTop(n);
+    else if (idx === 3 || idx === 9) L = layQuadLeft(n);
+    else if (idx === 1 || idx === 5 || idx === 7 || idx === 11) L = layCorner(n);
+    else L = laySide(n);
     var slots = [];
     for (var i = 0; i < L.slots.length; i++) slots.push(pt(L.slots[i]));
-    return { head:pt(L.head), slots:slots, more: L.more ? pt(L.more) : null, fs:L.fs, hfs:L.hfs };
+    return {
+      mode: L.mode,
+      head: L.head ? pt(L.head) : null,
+      num: L.num ? pt(L.num) : null,
+      sign: L.sign ? pt(L.sign) : null,
+      slots: slots,
+      more: L.more ? pt(L.more) : null,
+      fs: L.fs, hfs: L.hfs, sfs: L.sfs
+    };
   }
-  function buildHouseChartSVG(chart){
+
+  function houseAriaLabel(chart){
+    var items = houseItems(chart);
+    var parts = [];
+    for (var i = 0; i < 12; i++){
+      var sign = (chart.lagnaSign + i) % 12;
+      var names = [];
+      for (var j = 0; j < items[i].length; j++) names.push(items[i][j].ko);
+      parts.push((i + 1) + '하우스 ' + SIGN_KO[sign] + ' ' + (names.length ? names.join(', ') : '비어 있음'));
+    }
+    return '12하우스 북인도식 출생 차트. ' + chart.lagnaText + '. ' + parts.join('. ');
+  }
+
+  var NAK_KO = ['아슈위니','바라니','크리티카','로히니','므리가시라','아르드라','푸나르바수','푸슈야','아슈레샤','마가','푸르바 팔구니','우타라 팔구니','하스타','치트라','스와티','비샤카','아누라다','제슈타','물라','푸르바 아샤다','우타라 아샤다','슈라바나','다니슈타','샤타비샤','푸르바 바드라파다','우타라 바드라파다','레바티'];
+
+  function fmtDeg(d){
+    d = Math.max(0, d);
+    var dd = Math.floor(d);
+    var mm = Math.floor((d - dd) * 60 + 1e-6);
+    if (mm >= 60){ dd += 1; mm = 0; }
+    return dd + '°' + (mm < 10 ? '0' : '') + mm + '′';
+  }
+  function fmtYM(d){ return d.getFullYear() + '.' + pad2(d.getMonth() + 1); }
+
+  /* ============================================================
+     v3 deep-dark display layer (presentation only — calculations untouched)
+     ============================================================ */
+  var TINT = {
+    ketu:'#9AA8BE', venus:'#C85A72', sun:'#E3B35E', moon:'#9AA8BE',
+    mars:'#C85A72', rahu:'#7A9CD4', jupiter:'#4FBB9A', saturn:'#7A9CD4', mercury:'#4FBB9A'
+  };
+  var SANS_NAME = { ketu:'Ketu', venus:'Shukra', sun:'Surya', moon:'Chandra', mars:'Mangal', rahu:'Rahu', jupiter:'Guru', saturn:'Shani', mercury:'Budha' };
+  var EN_NAME = { ketu:'Ketu', venus:'Venus', sun:'Sun', moon:'Moon', mars:'Mars', rahu:'Rahu', jupiter:'Jupiter', saturn:'Saturn', mercury:'Mercury' };
+  var GLYPH_ID = { ketu:'gl-ketu', venus:'gl-venus', sun:'gl-sun', moon:'gl-moon', mars:'gl-mars', rahu:'gl-rahu', jupiter:'gl-jupiter', saturn:'gl-saturn', mercury:'gl-mercury' };
+  var KEYWORDS = {
+    ketu:'정리 · 내려놓음 · 직관 · 안식',
+    venus:'사랑 · 풍요 · 관계 · 예술',
+    sun:'자신감 · 인정 · 리더십 · 결실',
+    moon:'마음 · 돌봄 · 가정 · 회복',
+    mars:'용기 · 도전 · 열정 · 추진',
+    rahu:'야망 · 확장 · 변화 · 도약',
+    jupiter:'지혜 · 확장 · 멘토 · 인정',
+    saturn:'책임 · 인내 · 기초 · 성숙',
+    mercury:'배움 · 소통 · 재능 · 거래'
+  };
+  var POINT = {
+    ketu:'겉으로 드러난 것을 정리하고, 안쪽 목소리에 귀 기울이는 때예요.',
+    venus:'좋아하는 일과 사람 사이에서 삶이 부드럽게 넓어지는 때예요.',
+    sun:'내 이름으로 서서, 그동안 쌓은 것을 당당히 보여 주는 때예요.',
+    moon:'마음의 안식처를 돌보고, 가까운 사람과 정을 나누는 때예요.',
+    mars:'망설이던 일에 불을 붙여, 밀고 나갈 힘이 솟는 때예요.',
+    rahu:'익숙한 울타리를 넘어, 더 넓은 무대로 시야가 열리는 때예요.',
+    jupiter:'배움과 좋은 사람을 만나, 생각과 세계가 한 뼘 넓어지는 때예요.',
+    saturn:'느려 보여도 하나씩 기초를 다지며, 단단해지는 때예요.',
+    mercury:'새로운 것을 배우고 나누며, 재능을 손에 쥐는 때예요.'
+  };
+
+  var TL = { W:1160, H:424, PL:36, PR:1124, YT:132, YB:352, AXIS:362, TOP:96 };
+
+  function nf(n){ return Math.round(n * 10) / 10; }
+  function txWidth(str, fs){
+    var w = 0;
+    for (var i = 0; i < str.length; i++){
+      var c = str.charCodeAt(i);
+      if (c === 32) w += fs * 0.32;
+      else if (c >= 0x3131 && c <= 0xD7A3) w += fs * 0.98;
+      else if (c >= 48 && c <= 57) w += fs * 0.62;
+      else if (c >= 65 && c <= 90) w += fs * 0.68;
+      else w += fs * 0.56;
+    }
+    return w;
+  }
+  function tintMix(hex, amt){
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    r = Math.round(r + (255 - r) * amt); g = Math.round(g + (255 - g) * amt); b = Math.round(b + (255 - b) * amt);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
+  /* ---------------- energy curve model (0–100 strength per era) ---------------- */
+  function tlX(age, total){ return TL.PL + Math.max(0, Math.min(total, age)) / total * (TL.PR - TL.PL); }
+  function tlY(v){ return TL.YB - Math.max(0, Math.min(100, v)) / 100 * (TL.YB - TL.YT); }
+  function tlKnots(chart){
+    var ps = chart.periods, last = ps[ps.length - 1], total = last.endAge;
+    var ks = [{ age: 0, v: ps[0].meta.scores.all }];
+    for (var i = 0; i < ps.length; i++) ks.push({ age: (ps[i].startAge + ps[i].endAge) / 2, v: ps[i].meta.scores.all, i: i });
+    ks.push({ age: total, v: last.meta.scores.all });
+    return ks;
+  }
+  function tlEnergy(chart, age){
+    var ks = chart.__knots || (chart.__knots = tlKnots(chart));
+    var a = Math.max(0, Math.min(ks[ks.length - 1].age, age));
+    for (var i = 0; i < ks.length - 1; i++){
+      if (a <= ks[i + 1].age || i === ks.length - 2){
+        var span = ks[i + 1].age - ks[i].age;
+        var t = span > 0 ? (a - ks[i].age) / span : 1;
+        t = Math.max(0, Math.min(1, t));
+        var s = t * t * (3 - 2 * t);
+        return ks[i].v + (ks[i + 1].v - ks[i].v) * s;
+      }
+    }
+    return ks[ks.length - 1].v;
+  }
+  function peakPeriodIndex(chart){
+    var best = chart.cur, bv = -1;
+    for (var i = 0; i < chart.periods.length; i++){
+      var P = chart.periods[i];
+      if (P.endAge <= chart.ageExact) continue;
+      if (P.meta.scores.all > bv){ bv = P.meta.scores.all; best = i; }
+    }
+    return best;
+  }
+
+  function tlLabelLayout(chart, total){
+    var ps = chart.periods, W = TL.W, rows = [[], []], out = [];
+    for (var i = 0; i < ps.length; i++){
+      var P = ps[i];
+      var cx0 = tlX((P.startAge + P.endAge) / 2, total);
+      var name = P.meta.ko + ' 대운';
+      var durN = Math.max(1, Math.round(P.endAge - P.startAge));
+      var sub = SANS_NAME[P.key] + ' · ' + (i === 0 ? '약 ' : '') + durN + '년';
+      var bw = Math.max(txWidth(name, 15.5), txWidth(sub, 11.5)) + 18;
+      var placed = null;
+      var rowsTry = [0, 1];
+      for (var ri = 0; ri < rowsTry.length && !placed; ri++){
+        var r = rowsTry[ri];
+        var shifts = [0, 8, -8, 16, -16, 24, -24, 34, -34, 46, -46, 60, -60, 78, -78, 96, -96];
+        for (var si = 0; si < shifts.length && !placed; si++){
+          var cx = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, cx0 + shifts[si]));
+          var x0 = cx - bw / 2, x1 = cx + bw / 2;
+          var clash = false;
+          for (var q = 0; q < rows[r].length; q++){
+            if (x0 < rows[r][q].x1 + 8 && rows[r][q].x0 - 8 < x1){ clash = true; break; }
+          }
+          if (!clash) placed = { row: r, cx: cx, x0: x0, x1: x1 };
+        }
+      }
+      if (!placed){
+        var rr = rows[0].length <= rows[1].length ? 0 : 1;
+        var c2 = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, cx0));
+        placed = { row: rr, cx: c2, x0: c2 - bw / 2, x1: c2 + bw / 2 };
+      }
+      rows[placed.row].push(placed);
+      out.push({ i: i, cx: placed.cx, row: placed.row, name: name, sub: sub });
+    }
+    return out;
+  }
+
+  function tlAria(chart){
+    var ps = chart.periods;
+    var total = Math.round(ps[ps.length - 1].endAge);
+    var cur = ps[chart.cur];
+    return chart.birth.getFullYear() + '년부터 ' + total + '세(' + ps[ps.length - 1].end.getFullYear() + '년)까지 이어지는 9개 대운의 에너지 곡선. 지금 만 ' +
+      chart.ageInt + '세, ' + cur.meta.ko + ' 대운. 대운 전환: ' +
+      ps.map(function(pp){ return pp.startAgeInt + '세 ' + pp.meta.ko; }).join(', ') + '.';
+  }
+
+  /* ---------------- hero timeline SVG ---------------- */
+  function buildTimelineSVG(chart){
+    var ps = chart.periods, last = ps[ps.length - 1], total = last.endAge;
+    var W = TL.W, H = TL.H, i;
+    var peak = peakPeriodIndex(chart);
+    var birthYear = chart.birth.getFullYear();
+    var ks = tlKnots(chart);
+    var x0 = tlX(0, total), x1 = tlX(total, total);
+    var d = 'M' + nf(x0) + ' ' + nf(tlY(ks[0].v));
+    for (i = 0; i < ks.length - 1; i++){
+      var ax = tlX(ks[i].age, total), bx = tlX(ks[i + 1].age, total);
+      var ay = tlY(ks[i].v), by = tlY(ks[i + 1].v), dx = bx - ax;
+      d += ' C ' + nf(ax + dx / 3) + ' ' + nf(ay) + ', ' + nf(bx - dx / 3) + ' ' + nf(by) + ', ' + nf(bx) + ' ' + nf(by);
+    }
+    var area = d + ' L ' + nf(x1) + ' ' + TL.YB + ' L ' + nf(x0) + ' ' + TL.YB + ' Z';
+
+    var s = '<defs>';
+    for (i = 0; i < ps.length; i++){
+      var P = ps[i], col = TINT[P.key] || '#D4AF6A';
+      var sx = tlX(P.startAge, total), ex = tlX(P.endAge, total);
+      s += '<linearGradient id="tlcg' + i + '" gradientUnits="userSpaceOnUse" x1="' + nf(sx) + '" y1="0" x2="' + nf(ex) + '" y2="0">' +
+        '<stop offset="0" stop-color="' + col + '" stop-opacity=".72"/>' +
+        '<stop offset=".5" stop-color="' + tintMix(col, .32) + '" stop-opacity="1"/>' +
+        '<stop offset="1" stop-color="' + col + '" stop-opacity=".86"/></linearGradient>';
+      s += '<linearGradient id="tlbg' + i + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + col + '" stop-opacity=".13"/>' +
+        '<stop offset=".55" stop-color="' + col + '" stop-opacity=".045"/>' +
+        '<stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient>';
+      s += '<radialGradient id="tlhg' + i + '" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="0" stop-color="' + col + '" stop-opacity=".44"/>' +
+        '<stop offset="1" stop-color="' + col + '" stop-opacity="0"/></radialGradient>';
+      var cL = i === 0 ? sx - 36 : sx, cR = i === ps.length - 1 ? ex + 36 : ex;
+      s += '<clipPath id="tlclip' + i + '"><rect x="' + nf(cL) + '" y="' + (TL.YT - 30) + '" width="' + nf(Math.max(1, cR - cL)) + '" height="' + (TL.YB + 20 - (TL.YT - 30)) + '"/></clipPath>';
+    }
+    s += '<linearGradient id="tlAreaG" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#D4AF6A" stop-opacity=".17"/>' +
+      '<stop offset=".5" stop-color="#D4AF6A" stop-opacity=".055"/>' +
+      '<stop offset="1" stop-color="#D4AF6A" stop-opacity="0"/></linearGradient>';
+    s += '<radialGradient id="tlPeakG" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0" stop-color="#E3B35E" stop-opacity=".34"/>' +
+      '<stop offset=".45" stop-color="#D4AF6A" stop-opacity=".15"/>' +
+      '<stop offset="1" stop-color="#D4AF6A" stop-opacity="0"/></radialGradient>';
+    s += '<radialGradient id="tlNebA" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0" stop-color="#7A9CD4" stop-opacity=".12"/><stop offset="1" stop-color="#7A9CD4" stop-opacity="0"/></radialGradient>';
+    s += '<radialGradient id="tlNebB" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0" stop-color="#4FBB9A" stop-opacity=".08"/><stop offset="1" stop-color="#4FBB9A" stop-opacity="0"/></radialGradient>';
+    s += '<filter id="tlBlur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="4.5"/></filter>';
+    s += '<filter id="tlTextGlow" x="-40%" y="-90%" width="180%" height="280%">' +
+      '<feGaussianBlur stdDeviation="2.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+    s += '</defs>';
+
+    /* deep night backdrop: soft nebula + seeded starfield */
+    s += '<ellipse cx="' + nf(W * 0.78) + '" cy="60" rx="420" ry="170" fill="url(#tlNebA)"/>';
+    s += '<ellipse cx="' + nf(W * 0.16) + '" cy="' + (H - 40) + '" rx="360" ry="150" fill="url(#tlNebB)"/>';
+    var sd = (chart.seed || 12345) >>> 0;
+    function rnd(){ sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; }
+    s += '<g aria-hidden="true">';
+    for (i = 0; i < 64; i++){
+      var stx = rnd() * W, sty = rnd() * H, sr = 0.5 + rnd() * 0.9, so = 0.12 + rnd() * 0.4;
+      var cr = rnd(), sc = cr < 0.16 ? '#E3B35E' : (cr < 0.38 ? '#7A9CD4' : '#F4EFE6');
+      s += '<circle cx="' + nf(stx) + '" cy="' + nf(sty) + '" r="' + nf(sr) + '" fill="' + sc + '" opacity="' + nf(so) + '"/>';
+    }
+    s += '</g>';
+
+    /* peak spotlight glow */
+    var pP = ps[peak], pSx = tlX(pP.startAge, total), pEx = tlX(pP.endAge, total), pCx = (pSx + pEx) / 2;
+    var pRx = Math.max(66, (pEx - pSx) / 2 + 28);
+    s += '<ellipse cx="' + nf(pCx) + '" cy="' + nf((TL.YT + TL.YB) / 2 + 8) + '" rx="' + nf(pRx) + '" ry="' + nf((TL.YB - TL.YT) / 2 + 34) + '" fill="url(#tlPeakG)"/>';
+
+    /* per-era translucent tint washes */
+    for (i = 0; i < ps.length; i++){
+      var sx2 = tlX(ps[i].startAge, total), ex2 = tlX(ps[i].endAge, total);
+      s += '<rect x="' + nf(sx2) + '" y="' + TL.TOP + '" width="' + nf(ex2 - sx2) + '" height="' + (TL.YB - TL.TOP) + '" fill="url(#tlbg' + i + ')"/>';
+    }
+    /* faint score guide hairlines */
+    s += '<g stroke="#D4AF6A" stroke-width=".7" opacity=".10">';
+    var guides = [25, 50, 75];
+    for (i = 0; i < guides.length; i++){
+      s += '<line x1="' + TL.PL + '" y1="' + nf(tlY(guides[i])) + '" x2="' + TL.PR + '" y2="' + nf(tlY(guides[i])) + '" stroke-dasharray="2 6"/>';
+    }
+    s += '</g>';
+    /* era boundary hairlines */
+    for (i = 1; i < ps.length; i++){
+      var bxx = tlX(ps[i].startAge, total), bcol = TINT[ps[i].key];
+      s += '<line x1="' + nf(bxx) + '" y1="' + (TL.TOP + 2) + '" x2="' + nf(bxx) + '" y2="' + TL.AXIS + '" stroke="' + bcol + '" stroke-width=".8" opacity=".32"/>';
+    }
+    /* baseline axis */
+    s += '<line x1="' + (TL.PL - 10) + '" y1="' + TL.AXIS + '" x2="' + (TL.PR + 10) + '" y2="' + TL.AXIS + '" stroke="#D4AF6A" stroke-width="1" opacity=".42"/>';
+
+    /* aura under the curve + soft global gold glow */
+    s += '<path d="' + area + '" fill="url(#tlAreaG)"/>';
+    s += '<path d="' + d + '" fill="none" stroke="#D4AF6A" stroke-width="9" stroke-linecap="round" opacity=".15" filter="url(#tlBlur)"/>';
+
+    /* per-era glowing gradient stroke */
+    for (i = 0; i < ps.length; i++){
+      var col2 = TINT[ps[i].key];
+      s += '<g clip-path="url(#tlclip' + i + ')">' +
+        '<path d="' + d + '" fill="none" stroke="' + col2 + '" stroke-width="9" stroke-linecap="round" opacity=".34" filter="url(#tlBlur)"/>' +
+        '<path d="' + d + '" fill="none" stroke="url(#tlcg' + i + ')" stroke-width="2.9" stroke-linecap="round"/>' +
+        '<path d="' + d + '" fill="none" stroke="' + tintMix(col2, .58) + '" stroke-width="1.05" stroke-linecap="round" opacity=".88"/>' +
+        '</g>';
+    }
+
+    /* planetary glyph medallions anchored above each era's center */
+    for (i = 0; i < ps.length; i++){
+      var Pg = ps[i], gc = TINT[Pg.key];
+      var gcx = tlX((Pg.startAge + Pg.endAge) / 2, total);
+      var gcy = Math.max(TL.YT + 8, tlY(Pg.meta.scores.all) - 30);
+      var isPeak = i === peak;
+      s += '<g class="tl-glyph" data-era="' + i + '">' +
+        '<circle cx="' + nf(gcx) + '" cy="' + nf(gcy) + '" r="' + (isPeak ? 28 : 24) + '" fill="url(#tlhg' + i + ')"/>' +
+        '<circle cx="' + nf(gcx) + '" cy="' + nf(gcy) + '" r="17.5" fill="#0A0F1A" fill-opacity=".62" stroke="' + (isPeak ? '#D4AF6A' : gc) + '" stroke-width="' + (isPeak ? '1.1' : '.8') + '" stroke-opacity="' + (isPeak ? '.85' : '.55') + '"/>' +
+        '<use href="#' + GLYPH_ID[Pg.key] + '" x="' + nf(gcx - 11) + '" y="' + nf(gcy - 11) + '" width="22" height="22" style="color:' + tintMix(gc, isPeak ? .3 : .18) + '"/>' +
+        '</g>';
+    }
+
+    /* era labels: 대운 이름 · 산스크리트명 · 기간 (staggered, zero overlap) */
+    var layout = tlLabelLayout(chart, total);
+    for (i = 0; i < layout.length; i++){
+      var L = layout[i], Pl = ps[L.i], lcol = TINT[Pl.key];
+      var lPeak = L.i === peak;
+      var nameY = L.row === 0 ? 34 : 73, subY = L.row === 0 ? 52 : 91;
+      var nameFill = lPeak ? '#F3E3C2' : tintMix(lcol, .44);
+      s += '<g class="tl-label" data-era="' + L.i + '">';
+      s += '<text x="' + nf(L.cx) + '" y="' + nameY + '" text-anchor="middle" font-size="15.5" class="tl-name" fill="' + nameFill + '"' + (lPeak ? ' filter="url(#tlTextGlow)"' : '') + '>' + escapeHTML(L.name) + '</text>';
+      s += '<text x="' + nf(L.cx) + '" y="' + subY + '" text-anchor="middle" font-size="11.5" fill="#C2CBD8" letter-spacing=".01em">' + escapeHTML(L.sub) + '</text>';
+      s += '<line x1="' + nf(L.cx) + '" y1="' + (subY + 6) + '" x2="' + nf(L.cx) + '" y2="' + (subY + 13) + '" stroke="' + lcol + '" stroke-width="1" opacity=".55"/>';
+      s += '</g>';
+    }
+
+    /* peak badge */
+    var badgeX = Math.max(140, Math.min(W - 140, layout[peak].cx));
+    s += '<g class="tl-peak-badge" filter="url(#tlTextGlow)">' +
+      '<text x="' + nf(badgeX) + '" y="13" text-anchor="middle" font-size="11.8" font-weight="700" letter-spacing=".08em" fill="#EBD3A0">★ 인생 최대 대전환기</text></g>';
+
+    /* age/year axis ticks */
+    var tickAges = [];
+    for (var a = 0; a <= total - 4; a += 10) tickAges.push(a);
+    var endA = Math.round(total);
+    if (!tickAges.length || endA - tickAges[tickAges.length - 1] >= 4) tickAges.push(endA);
+    else tickAges[tickAges.length - 1] = endA;
+    for (i = 0; i < tickAges.length; i++){
+      var ta = tickAges[i], tx = tlX(ta, total), isEnd = i === tickAges.length - 1;
+      s += '<line x1="' + nf(tx) + '" y1="' + (TL.AXIS - 4) + '" x2="' + nf(tx) + '" y2="' + (TL.AXIS + 4) + '" stroke="#D4AF6A" stroke-width="' + (isEnd ? '1.1' : '.9') + '" opacity="' + (isEnd ? '.75' : '.55') + '"/>';
+      s += '<text x="' + nf(tx) + '" y="' + (TL.AXIS + 22) + '" text-anchor="middle" font-size="13" font-weight="600" fill="' + (isEnd ? '#F3E3C2' : '#EBD3A0') + '">' + ta + '세</text>';
+      s += '<text x="' + nf(tx) + '" y="' + (TL.AXIS + 43) + '" text-anchor="middle" font-size="11.5" fill="#8E9AAB" letter-spacing=".02em">' + (birthYear + ta) + '</text>';
+    }
+
+    /* 지금 marker: pulse ring + tag at the exact current date */
+    var nowAge = Math.min(total, chart.ageExact);
+    var nx = tlX(nowAge, total), ny = tlY(tlEnergy(chart, nowAge));
+    var tagText = '지금 · 만 ' + chart.ageInt + '세';
+    var tagW = txWidth(tagText, 12.5) + 16;
+    var tagBelow = (ny + 30) <= (TL.YB - 2);
+    var tagY = tagBelow ? ny + 30 : ny - 20;
+    var tagX = Math.max(TL.PL + tagW / 2 - 8, Math.min(TL.PR - tagW / 2 + 8, nx));
+    s += '<g class="tl-now" pointer-events="none">' +
+      '<line x1="' + nf(nx) + '" y1="' + (TL.TOP + 4) + '" x2="' + nf(nx) + '" y2="' + TL.AXIS + '" stroke="#C85A72" stroke-width=".9" stroke-opacity=".62" stroke-dasharray="3 5"/>' +
+      '<line x1="' + nf(nx) + '" y1="' + nf(tagBelow ? ny + 11 : ny - 11) + '" x2="' + nf(nx) + '" y2="' + nf(tagBelow ? tagY - 13 : tagY + 5) + '" stroke="#C85A72" stroke-width="1" stroke-opacity=".7"/>' +
+      '<circle class="now-ping" cx="' + nf(nx) + '" cy="' + nf(ny) + '" r="10.5" fill="none" stroke="#C85A72" stroke-width="1.5"/>' +
+      '<circle cx="' + nf(nx) + '" cy="' + nf(ny) + '" r="10.5" fill="none" stroke="#F4EFE6" stroke-width="3.4" stroke-opacity=".82"/>' +
+      '<circle cx="' + nf(nx) + '" cy="' + nf(ny) + '" r="10.5" fill="none" stroke="#C85A72" stroke-width="1.8"/>' +
+      '<circle cx="' + nf(nx) + '" cy="' + nf(ny) + '" r="4.6" fill="#0A0F1A" stroke="#D4AF6A" stroke-width="1.5"/>' +
+      '<circle cx="' + nf(nx) + '" cy="' + nf(ny) + '" r="2" fill="#D4AF6A"/>' +
+      '<text x="' + nf(tagX) + '" y="' + nf(tagY) + '" text-anchor="middle" font-size="12.5" font-weight="700" letter-spacing=".03em" fill="#F4EFE6" paint-order="stroke" stroke="#0A0F1A" stroke-width="4.5" stroke-linejoin="round">' + tagText + '</text>' +
+      '</g>';
+    return s;
+  }
+
+  /* ---------------- per-era hairline columns ---------------- */
+  function buildColsHTML(chart){
+    var ps = chart.periods, peak = peakPeriodIndex(chart), h = '';
+    for (var i = 0; i < ps.length; i++){
+      var P = ps[i], isCur = i === chart.cur, isPeak = i === peak;
+      var num = (i + 1 < 10 ? '0' : '') + (i + 1);
+      var tint = TINT[P.key];
+      var ageText = '약 ' + P.startAgeInt + '세–' + P.endAgeInt + '세';
+      var yearText = P.start.getFullYear() + '–' + P.end.getFullYear();
+      h += '<li class="tl-col' + (isCur ? ' is-cur' : '') + (isPeak ? ' is-peak' : '') + '" data-era="' + i + '" data-sa="' + P.startAge.toFixed(3) + '" data-ea="' + P.endAge.toFixed(3) + '" data-key="' + P.key + '">' +
+        '<div class="col-head"><span class="col-ident"><span class="col-no">' + num + '</span>' +
+        (isPeak ? '<span class="col-tag tag-peak">★ 최대</span>' : '') +
+        (isCur ? '<span class="col-tag tag-now">지금</span>' : '') +
+        '<span class="col-name">' + P.meta.ko + ' 대운</span></span>' +
+        '<span class="col-glyph" style="color:' + tint + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#' + GLYPH_ID[P.key] + '"/></svg></span></div>' +
+        '<p class="col-age">' + ageText + '<span class="col-year">' + yearText + '</span></p>' +
+        '<dl class="col-rows">' +
+        '<div class="col-row col-planet"><dt>행성</dt><dd>' + P.meta.ko + ' · ' + EN_NAME[P.key] + '</dd></div>' +
+        '<div class="col-row"><dt>키워드</dt><dd>' + KEYWORDS[P.key] + '</dd></div>' +
+        '<div class="col-row"><dt>주요 전환점</dt><dd>' + POINT[P.key] + '</dd></div>' +
+        '</dl></li>';
+    }
+    return h;
+  }
+
+  /* ---------------- 4 life turning points (top/bottom gold hairline rules only) ---------------- */
+  function buildTurningHTML(chart){
+    var ps = chart.periods, cur = chart.cur, peak = peakPeriodIndex(chart);
+    var picked = [], used = {};
+    function add(idx, role){
+      if (idx < 1 || idx >= ps.length) return false;
+      if (Object.prototype.hasOwnProperty.call(used, idx)){
+        var it = picked[used[idx]];
+        if (it.roles.indexOf(role) < 0) it.roles.push(role);
+        return true;
+      }
+      used[idx] = picked.length;
+      picked.push({ idx: idx, roles: [role] });
+      return true;
+    }
+    add(peak, 'peak');
+    add(cur, 'cur');
+    var best20 = -1, bd = 1e9;
+    for (var i = 1; i < ps.length; i++){
+      if (ps[i].startAge < 15 || ps[i].startAge > 30) continue;
+      var d20 = Math.abs(ps[i].startAge - 20);
+      if (d20 < bd){ bd = d20; best20 = i; }
+    }
+    if (best20 >= 0) add(best20, 'turn20');
+    var hIdx = -1, hv = -1;
+    for (i = 1; i < ps.length; i++){
+      if (ps[i].startAge >= 55 && !Object.prototype.hasOwnProperty.call(used, i) && ps[i].meta.scores.all > hv){ hv = ps[i].meta.scores.all; hIdx = i; }
+    }
+    if (hIdx < 0){
+      for (i = 1; i < ps.length; i++){
+        if (ps[i].startAge > ps[peak].startAge && !Object.prototype.hasOwnProperty.call(used, i) && ps[i].meta.scores.all > hv){ hv = ps[i].meta.scores.all; hIdx = i; }
+      }
+    }
+    if (hIdx >= 0) add(hIdx, 'harvest');
+    var order = [];
+    for (i = cur + 1; i < ps.length; i++) order.push(i);
+    for (i = 1; i < ps.length; i++) order.push(i);
+    for (i = 0; i < order.length && picked.length < 4; i++) add(order[i], 'step');
+    picked.sort(function(a, b){ return ps[a.idx].startAge - ps[b.idx].startAge; });
+    picked = picked.slice(0, 4);
+
+    var html = '';
+    for (var n = 0; n < picked.length; n++){
+      var P = ps[picked[n].idx], R = picked[n].roles;
+      var isPeak = R.indexOf('peak') >= 0, isCur = R.indexOf('cur') >= 0;
+      var is20 = R.indexOf('turn20') >= 0, isHarv = R.indexOf('harvest') >= 0;
+      var key = P.key, kw = (KEYWORDS[key] || '').split(' · ');
+      var y0 = P.start.getFullYear(), y1 = P.end.getFullYear(), score = P.meta.scores.all;
+      var kicker = y0 + '년 · ' + P.startAgeInt + '세' + (isCur ? ' · 지금' : '');
+      var title, desc;
+      if (isPeak && isCur){
+        title = '★ ' + P.meta.ko + ' 대운 — 인생 최대 대전환기';
+        desc = '지금 만 ' + chart.ageInt + '세. ' + y0 + '–' + y1 + '년 ' + P.startAgeInt + '–' + P.endAgeInt + '세 구간은 이 생애 가장 힘이 실리는 때예요(지수 ' + score + '). 키워드는 ' + kw[0] + ' · ' + kw[1] + '.';
+      } else if (isPeak){
+        title = '★ ' + P.meta.ko + ' 대운 — 인생 최대 대전환기';
+        desc = y0 + '–' + y1 + '년, ' + P.startAgeInt + '–' + P.endAgeInt + '세에 찾아오는 이 생애 가장 큰 전환점이에요(지수 ' + score + '). 키워드는 ' + kw[0] + ' · ' + kw[1] + '.';
+      } else if (isCur){
+        title = P.meta.ko + ' 대운 — 지금 지나는 계절';
+        desc = '지금 만 ' + chart.ageInt + '세, ' + y0 + '년부터 ' + y1 + '년까지 이어지는 계절이에요. 키워드는 ' + kw[0] + ' · ' + kw[1] + '.';
+      } else if (is20){
+        title = P.meta.ko + ' 대운 진입 — 20대의 문턱';
+        desc = y0 + '년 ' + P.startAgeInt + '세에 시작되는 대운이에요. ' + POINT[key];
+      } else if (isHarv){
+        title = P.meta.ko + ' 대운 — 후반의 수확';
+        desc = y0 + '년 ' + P.startAgeInt + '세부터 이어지는 넉넉한 계절이에요. 그동안 쌓아 온 것을 거두고 누리는 시기, 키워드는 ' + kw[0] + ' · ' + kw[1] + '.';
+      } else {
+        title = P.meta.ko + ' 대운 진입';
+        desc = y0 + '년 ' + P.startAgeInt + '세에 시작되는 새 계절이에요. ' + POINT[key];
+      }
+      html += '<article class="turn-item' + (isPeak ? ' is-peak' : '') + '">' +
+        '<div class="turn-top"><span class="turn-no">' + pad2(n + 1) + '</span>' +
+        '<span class="turn-glyph" style="color:' + TINT[key] + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#' + GLYPH_ID[key] + '"/></svg></span></div>' +
+        '<p class="turn-kicker">' + kicker + '</p>' +
+        '<h4 class="turn-title">' + title + '</h4>' +
+        '<p class="turn-desc">' + desc + '</p>' +
+        '</article>';
+    }
+    return html;
+  }
+
+  /* ---------------- 12-house North Indian chart — deep dark edition ---------------- */
+  function buildHouseChartDark(chart){
     var items = houseItems(chart);
     var nowKey = chart.periods[chart.cur].key;
     var lordHouse = 0;
     for (var i = 0; i < chart.planets.length; i++) if (chart.planets[i].key === nowKey) lordHouse = chart.planets[i].house - 1;
     var s = '';
-    s += '<rect x="4" y="4" width="352" height="352" rx="12" fill="#FAF5EB" stroke="#C9A45C" stroke-opacity=".35" stroke-width="1"/>';
-    /* soft washes: lagna house (emerald) and the current dasha lord's house (gold) */
-    s += '<path d="' + HOUSE_PATH[0] + '" fill="#2B6A58" opacity=".06"/>';
-    if (lordHouse !== 0) s += '<path d="' + HOUSE_PATH[lordHouse] + '" fill="#C9A45C" opacity=".13"/>';
-    s += '<g fill="none" stroke="#C9A45C" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">' +
-      '<rect x="8" y="8" width="344" height="344" rx="2" stroke-width="1.7"/>' +
-      '<path d="M8 8 L352 352 M352 8 L8 352" stroke-opacity=".8"/>' +
-      '<path d="M180 8 L352 180 L180 352 L8 180 Z"/>' +
+    s += '<path d="' + HOUSE_PATH[0] + '" fill="#4FBB9A" opacity=".10"/>';
+    if (lordHouse !== 0) s += '<path d="' + HOUSE_PATH[lordHouse] + '" fill="#D4AF6A" opacity=".13"/>';
+    s += '<g fill="none" stroke="#D4AF6A" stroke-linejoin="round" stroke-linecap="round">' +
+      '<rect x="8" y="8" width="344" height="344" stroke-width="1.05" stroke-opacity=".88"/>' +
+      '<path d="M8 8 L352 352 M352 8 L8 352" stroke-width=".68" stroke-opacity=".5"/>' +
+      '<path d="M180 8 L352 180 L180 352 L8 180 Z" stroke-width=".8" stroke-opacity=".82"/>' +
+      '<path d="' + HOUSE_PATH[0] + '" stroke="#4FBB9A" stroke-width="1.8"/>' +
       '</g>';
-    s += '<g fill="#C9A45C"><circle cx="180" cy="8" r="2.2"/><circle cx="352" cy="180" r="2.2"/><circle cx="180" cy="352" r="2.2"/><circle cx="8" cy="180" r="2.2"/></g>';
+    s += '<g fill="#D4AF6A" opacity=".85"><circle cx="180" cy="8" r="1.5"/><circle cx="352" cy="180" r="1.5"/><circle cx="180" cy="352" r="1.5"/><circle cx="8" cy="180" r="1.5"/></g>';
     for (var h = 0; h < 12; h++){
       var list = items[h];
       var L = houseLayout(h, list.length);
       var sign = (chart.lagnaSign + h) % 12;
-      s += '<text x="' + nf(L.head[0]) + '" y="' + nf(L.head[1]) + '" text-anchor="middle" font-size="' + L.hfs + '" font-weight="700">' +
-        '<tspan fill="#4A1922">' + (h + 1) + 'H</tspan>' +
-        '<tspan fill="#2B6A58" font-weight="600"> · ' + SIGN_SHORT[sign] + '</tspan></text>';
+      if (L.mode === 'double'){
+        s += '<text x="' + nf(L.num[0]) + '" y="' + nf(L.num[1]) + '" text-anchor="middle" font-size="' + L.hfs + '" font-weight="700" fill="#D4AF6A" letter-spacing=".8">' + (h + 1) + 'H</text>';
+        s += '<text x="' + nf(L.sign[0]) + '" y="' + nf(L.sign[1]) + '" text-anchor="middle" font-size="' + L.sfs + '" font-weight="700" font-family="Noto Serif KR, serif" fill="#C2CBD8">' + SIGN_KO[sign] + '</text>';
+      } else if (h === 0){
+        s += '<text x="' + nf(L.head[0]) + '" y="' + nf(L.head[1]) + '" text-anchor="middle" font-size="9.2" font-weight="800" letter-spacing=".2">' +
+          '<tspan fill="#4FBB9A">1H · ' + SIGN_KO[sign] + '</tspan></text>';
+      } else {
+        s += '<text x="' + nf(L.head[0]) + '" y="' + nf(L.head[1]) + '" text-anchor="middle" font-size="' + L.hfs + '" font-weight="700">' +
+          '<tspan fill="#D4AF6A" letter-spacing=".7">' + (h + 1) + 'H</tspan>' +
+          '<tspan fill="#D6DEE9" font-family="Noto Serif KR, serif" font-size="' + L.sfs + '" font-weight="700"> · ' + SIGN_KO[sign] + '</tspan></text>';
+      }
       for (var p = 0; p < list.length && p < L.slots.length; p++){
         var it = list[p];
         var x = L.slots[p][0], y = L.slots[p][1];
@@ -1507,22 +1911,23 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
         var isNow = it.key === nowKey;
         var fs = L.fs;
         if (isAsc){
-          s += '<text x="' + nf(x) + '" y="' + nf(y) + '" text-anchor="middle" font-size="' + (fs - 1) + '" font-weight="800" fill="#2B6A58" letter-spacing=".02em">' + it.ko + '</text>';
+          s += '<text x="' + nf(x) + '" y="' + nf(y) + '" text-anchor="middle" font-size="' + (fs - 1) + '" font-weight="800" fill="#4FBB9A" letter-spacing=".02em">' + it.ko + '</text>';
         } else {
-          if (isNow){
-            var hw = txWidth(it.ko, fs) / 2 + 5;
-            s += '<rect x="' + nf(x - hw) + '" y="' + nf(y - fs + 1) + '" width="' + nf(hw * 2) + '" height="' + nf(fs + 4) + '" rx="6" fill="#C9A45C" fill-opacity=".32"/>';
-          }
-          s += '<text x="' + nf(x) + '" y="' + nf(y) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (isNow ? '800' : '700') + '" fill="' + (isNow ? '#4A1922' : '#231A18') + '">' + it.ko + '</text>';
+          var tw = txWidth(it.ko, fs);
+          var dotR = isNow ? 1.9 : 1.4;
+          var dotX = x - tw / 2 - 1.8 - dotR;
+          var dotY = y - fs * 0.33;
+          s += '<circle cx="' + nf(dotX) + '" cy="' + nf(dotY) + '" r="' + dotR + '" fill="' + (isNow ? '#D4AF6A' : '#C85A72') + '"/>';
+          s += '<text x="' + nf(x) + '" y="' + nf(y) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (isNow ? '800' : '500') + '" fill="' + (isNow ? '#F3E3C2' : '#F4EFE6') + '">' + it.ko + '</text>';
         }
       }
       if (L.more && list.length > L.slots.length){
-        s += '<text x="' + nf(L.more[0]) + '" y="' + nf(L.more[1]) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#6D5E57">+' + (list.length - L.slots.length) + '</text>';
+        s += '<text x="' + nf(L.more[0]) + '" y="' + nf(L.more[1]) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="#8E9AAB">+' + (list.length - L.slots.length) + '</text>';
       }
     }
     return s;
   }
-  function buildHouseTableHTML(chart){
+  function buildHouseTableDark(chart){
     var items = houseItems(chart);
     var nowKey = chart.periods[chart.cur].key;
     var h = '';
@@ -1542,39 +1947,110 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
         '<td class="ht-h">' + (i + 1) + 'H</td>' +
         '<td class="ht-area">' + HOUSE_AREA[i] + '</td>' +
         '<td class="ht-sign">' + SIGN_KO[sign] + '</td>' +
-        '<td class="ht-planets">' + cell + '</td>' +
-        '</tr>';
+        '<td class="ht-planets">' + cell + '</td></tr>';
     }
     return h;
   }
-  function houseAriaLabel(chart){
-    var items = houseItems(chart);
-    var parts = [];
-    for (var i = 0; i < 12; i++){
-      var sign = (chart.lagnaSign + i) % 12;
-      var names = [];
-      for (var j = 0; j < items[i].length; j++) names.push(items[i][j].ko);
-      parts.push((i + 1) + '하우스 ' + SIGN_KO[sign] + ' ' + (names.length ? names.join(', ') : '비어 있음'));
+
+  /* ---------------- timeline scroll sync (mobile) ---------------- */
+  var tlRaf = false;
+  function centerTimelineOnNow(){
+    var sc = $('tlScroll'), svg = $('tlSvg');
+    if (!sc || !svg) return;
+    if (sc.scrollWidth <= sc.clientWidth + 2) return;
+    var nx = parseFloat(svg.getAttribute('data-now-x')) || 0;
+    var scale = sc.scrollWidth / TL.W;
+    var target = nx * scale - sc.clientWidth / 2;
+    sc.scrollLeft = Math.max(0, Math.min(sc.scrollWidth - sc.clientWidth, target));
+  }
+  function updateTlActive(){
+    var sc = $('tlScroll'), svg = $('tlSvg');
+    if (!sc || !svg) return;
+    var total = parseFloat(svg.getAttribute('data-total')) || 100;
+    var cols = document.querySelectorAll('#tlCols .tl-col');
+    if (!cols.length) return;
+    var canvasW = sc.scrollWidth || 1;
+    var centerX = (sc.scrollLeft + sc.clientWidth / 2) / canvasW * TL.W;
+    var centerAge = (centerX - TL.PL) / (TL.PR - TL.PL) * total;
+    var chart = getChart(), ps = chart.periods, hit = 0;
+    for (var i = 0; i < ps.length; i++) if (centerAge >= ps[i].startAge) hit = i;
+    for (var j = 0; j < cols.length; j++) cols[j].classList.toggle('is-active', j === hit);
+  }
+  function setupTimeline(){
+    var sc = $('tlScroll');
+    if (!sc) return;
+    sc.addEventListener('scroll', function(){
+      if (tlRaf) return;
+      tlRaf = true;
+      window.requestAnimationFrame(function(){ tlRaf = false; updateTlActive(); });
+    }, { passive: true });
+  }
+
+  /* ---------------- result extras: metrics, lead, epilogue ---------------- */
+  function v3Extras(chart, profile){
+    var P = chart.periods[chart.cur];
+    var moon = null;
+    for (var i = 0; i < chart.planets.length; i++) if (chart.planets[i].key === 'moon') moon = chart.planets[i];
+    var lagnaDeg = chart.ascSid - Math.floor(chart.ascSid / 30) * 30;
+    setText('m1Value', chart.lagnaText);
+    setText('m1Sub', chart.timeUnknown ? '달자리 기준 참고 상승궁' : ('상승궁 ' + fmtDeg(lagnaDeg)));
+    var nak = NAK_KO[chart.nakshatra] || '—';
+    var pada = Math.min(4, Math.floor(chart.nakFrac * 4) + 1);
+    setText('m2Value', nak);
+    setText('m2Sub', moon ? ('달 · ' + SIGN_KO[moon.sign] + ' ' + fmtDeg(moon.deg) + ' · ' + pada + '파다') : (pada + '파다'));
+    setText('m3Value', P.meta.ko + ' 대운');
+    setText('m3Sub', fmtYM(P.start) + ' – ' + fmtYM(P.end) + ' · 만 ' + chart.ageInt + '세');
+
+    var lastP = chart.periods[chart.periods.length - 1];
+    var total = Math.round(lastP.endAge);
+    setText('dashaNowChip', '지금 · ' + P.meta.ko + ' 대운');
+    setText('graphLead', chart.birth.getFullYear() + '년 ' + (chart.birth.getMonth() + 1) + '월에 시작된 ' + total + '년의 대운 흐름 — 지금은 ' +
+      P.meta.ko + ' 대운(' + fmtYM(P.start) + ' – ' + fmtYM(P.end) + ')을 지나는 중입니다. 마지막 대운은 ' +
+      lastP.end.getFullYear() + '년 ' + (lastP.end.getMonth() + 1) + '월까지 이어집니다.');
+
+    var fn = $('timeFootnote');
+    if (fn){
+      fn.textContent = chart.timeUnknown
+        ? '※ 태어난 시각을 몰라 정오(12:00) 기준으로 계산했어요. 상승궁과 하우스 위치, 대운 전환 시점은 실제와 몇 달에서 몇 년까지 차이가 날 수 있어요.'
+        : '※ 대운이 바뀌는 나이와 상승궁·하우스 위치는 정확한 출생 분(시각)에 따라 달라져요. 출생 기록의 시각이 대략적이라면 전환 시점이 몇 달 차이 날 수 있어요.';
     }
-    return '12하우스 북인도식 출생 차트. ' + chart.lagnaText + '. ' + parts.join('. ');
+
+    var quote;
+    if (chart.timeUnknown){
+      quote = '태어난 순간, 달은 <em>' + nak + '</em>의 별 숙소에 머물렀습니다. 지금은 <em>' + P.meta.ko + ' 대운</em>의 한가운데, ' + chart.ageInt + '세의 계절을 지나고 있습니다.';
+    } else {
+      quote = '태어난 순간, 달은 <em>' + nak + '</em>의 별 숙소에 머물렀고 상승궁은 <em>' + escapeHTML(chart.lagnaText) + '</em>였습니다. 지금은 <em>' + P.meta.ko + ' 대운</em>의 한가운데, ' + chart.ageInt + '세의 계절을 지나고 있습니다.';
+    }
+    var q = $('epilogueQuote');
+    if (q) q.innerHTML = quote;
   }
 
   /* ---------------- render: screen 3 ---------------- */
   function renderResult(chart, profile){
     var P = chart.periods[chart.cur];
+    var lastP = chart.periods[chart.periods.length - 1];
+    var total = lastP.endAge;
     setText('resName', profile.name.trim() + '님의 Dasha Graph');
     setText('resBirth', formatBirth(profile));
-    $('resBadges').innerHTML = badgesHTML(chart);
+    $('resBadges').innerHTML = '<span class="badge badge-rose">만 ' + chart.ageInt + '세 · ' + P.meta.ko + ' 대운</span>' +
+      '<span class="badge-sep" aria-hidden="true"></span>' +
+      '<span class="badge badge-emerald">' + escapeHTML(chart.lagnaText) + '</span>';
 
-    $('graphSvg').innerHTML = buildGraphSVG(chart, { prefix:'fg' });
-    $('graphSvg').setAttribute('aria-label', '0세부터 100세까지의 전체·애정·재물 대운 날씨 그래프. 지금 만 ' + chart.ageInt + '세, ' + P.meta.ko + ' 대운.');
-    applyDomToggles();
-    hideTip();
+    var svg = $('tlSvg');
+    svg.innerHTML = buildTimelineSVG(chart);
+    svg.setAttribute('data-total', String(total));
+    svg.setAttribute('data-now-x', String(tlX(Math.min(total, chart.ageExact), total)));
+    svg.setAttribute('data-curves-all', chart.curves.all.join(','));
+    svg.setAttribute('aria-label', tlAria(chart));
+    $('tlCols').innerHTML = buildColsHTML(chart);
+    $('turningGrid').innerHTML = buildTurningHTML(chart);
 
     $('timeUnknownChartNote').hidden = !profile.timeUnknown;
-    $('houseChartSvg').innerHTML = buildHouseChartSVG(chart);
+    $('houseChartSvg').innerHTML = buildHouseChartDark(chart);
     $('houseChartSvg').setAttribute('aria-label', houseAriaLabel(chart));
-    $('houseTableBody').innerHTML = buildHouseTableHTML(chart);
+    $('houseTableBody').innerHTML = buildHouseTableDark(chart);
+    v3Extras(chart, profile);
+    window.setTimeout(function(){ centerTimelineOnNow(); updateTlActive(); }, 40);
   }
 
   /* ---------------- share link (#p= payload) ---------------- */
@@ -1597,9 +2073,9 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
   }
   function encodeProfile(p){
     var payload = {
-      v:1, n:p.name.trim(), g:p.gender, d:p.birthDate,
-      t:p.timeUnknown ? '' : p.birthTime, u:p.timeUnknown ? 1 : 0,
-      r:p.region, c:p.region === 'custom' ? p.regionCustom.trim() : ''
+      v: 1, n: p.name.trim(), g: p.gender, d: p.birthDate,
+      t: p.timeUnknown ? '' : p.birthTime, u: p.timeUnknown ? 1 : 0,
+      r: p.region, c: p.region === 'custom' ? p.regionCustom.trim() : ''
     };
     return b64urlEncode(JSON.stringify(payload));
   }
@@ -1621,7 +2097,7 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
       if (r !== 'custom' && !Object.prototype.hasOwnProperty.call(CITIES, r)) return null;
       if (r === 'custom' && !c) return null;
       if (!name) return null;
-      return { name:name, gender:gender, birthDate:d, birthTime:u ? '' : t, timeUnknown:u, region:r, regionCustom:r === 'custom' ? c : '' };
+      return { name: name, gender: gender, birthDate: d, birthTime: u ? '' : t, timeUnknown: u, region: r, regionCustom: r === 'custom' ? c : '' };
     } catch (e) { return null; }
   }
   function readHashProfile(){
@@ -1739,7 +2215,7 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(function(){ ticking = false; onScrollSpy(); });
-    }, { passive:true });
+    }, { passive: true });
   }
 
   /* ---------------- navigation ---------------- */
@@ -1855,7 +2331,7 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
       var msg = '입력한 내용을 한 번 더 확인해 주세요.';
       if (first === 'fName') msg = '이름을 입력해 주세요.';
       else if (first === 'fBirthDate') msg = dateMsg || '생년월일을 선택해 주세요.';
-      else if (first === 'fBirthTime') msg = '태어난 시간을 입력하거나 “시간 모름”을 체크해 주세요.';
+      else if (first === 'fBirthTime') msg = '태어난 시각을 입력하거나 “시각 모름”을 체크해 주세요.';
       else if (first === 'fRegion') msg = '출생 지역을 선택해 주세요.';
       else if (first === 'fRegionCustom') msg = '출생 도시를 직접 입력해 주세요.';
       showFormError(msg);
@@ -1933,7 +2409,7 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
     document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') flushAll(); });
     window.addEventListener('hashchange', function(){
       var hp = readHashProfile();
-      if (hp){ applyProfile(hp); goTo(3, { save:false }); }
+      if (hp){ applyProfile(hp); goTo(3, { save: false }); }
     });
   }
 
@@ -1943,16 +2419,16 @@ input[type="time"].input::-webkit-calendar-picker-indicator{ opacity:.65; cursor
     else initFromStorage();
     applyStateToDom();
     bindEvents();
-    setupGraph();
+    setupTimeline();
     setupSectionTabs();
     if (hp){
-      goTo(3, { save:false });
+      goTo(3, { save: false });
       return;
     }
     var savedStep = parseInt(sessGet('step', '1'), 10);
     if (!(savedStep >= 1 && savedStep <= 3)) savedStep = 1;
     if (savedStep === 2 && !(state.name || state.birthDate || state.region)) savedStep = 1;
-    goTo(savedStep, { save:false });
+    goTo(savedStep, { save: false });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
