@@ -491,15 +491,53 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
   font-size:12.8px; line-height:1.7; color:var(--txt2);
 }
 .chart-notice b{ color:var(--gold-light); font-weight:600; }
-.chart-wrap{ max-width:560px; margin:20px auto 0; }
+.chart-wrap{ max-width:560px; margin:18px auto 0; }
 .chart-wrap svg{ width:100%; height:auto; }
 .chart-wrap text{ font-family:var(--sans); }
+.chart-wrap text.ch-house{ font-weight:800; letter-spacing:.02em; }
+.chart-wrap text.ch-sign{ font-family:var(--serif); font-weight:700; letter-spacing:-.01em; }
+
+/* ---------- D1 · D9 hairline map switcher (inside section 02) ---------- */
+.map-tabs{
+  display:flex; align-items:center; gap:34px; margin-top:20px;
+  border-bottom:1px solid var(--hair-gold);
+}
+.map-tab{
+  position:relative; display:inline-flex; align-items:baseline; gap:8px;
+  padding:4px 2px 13px; background:none; border:none;
+  color:var(--muted); font-size:14.5px; font-weight:500; letter-spacing:.02em;
+  transition:color .15s ease;
+}
+.map-tab .map-code{ font-family:var(--pf); font-size:16px; font-weight:500; letter-spacing:.04em; color:var(--muted); transition:color .15s ease; }
+.map-tab .map-dot{ font-size:12px; color:rgba(142,154,171,.7); }
+.map-tab:hover{ color:var(--txt2); }
+.map-tab.active{ color:var(--txt); font-weight:600; }
+.map-tab.active .map-code{ color:var(--gold); }
+.map-tab.active::after{
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px;
+  background:linear-gradient(90deg, var(--gold), var(--gold-light));
+  box-shadow:0 0 14px rgba(212,175,106,.5);
+}
+.map-tab.map-tab-d9.active .map-code{ color:#9ec8ff; }
+.map-tab.map-tab-d9.active::after{
+  background:linear-gradient(90deg, #7cc0ff, #cfe4ff);
+  box-shadow:0 0 14px rgba(124,192,255,.42);
+}
+.map-pane{ padding-top:0; }
+.map-sub{ margin-top:16px; font-size:14px; line-height:1.7; color:var(--txt2); }
+.map-pane-d9 .map-sub{ color:var(--txt); }
+.map-lagna{ margin-top:10px; font-size:12.8px; line-height:1.7; color:var(--muted); }
+.map-lagna .sign{ font-family:var(--serif); font-weight:700; font-size:15px; color:#6ee7b7; }
+.map-lagna .varg{ color:var(--gold-pale); font-weight:600; }
+.map-lagna .ref{ color:var(--muted); }
 .chart-key{
-  display:flex; justify-content:center; flex-wrap:wrap; gap:22px; margin-top:12px;
+  display:flex; justify-content:center; flex-wrap:wrap; gap:10px 22px; margin-top:14px;
   font-size:11.5px; color:var(--muted);
 }
 .chart-key span{ display:inline-flex; align-items:center; gap:7px; }
 .key{ width:7px; height:7px; border-radius:50%; display:inline-block; }
+.key-house{ background:#7cc0ff; box-shadow:0 0 8px rgba(124,192,255,.6); }
+.key-sign{ background:#6ee7b7; box-shadow:0 0 8px rgba(110,231,183,.5); }
 .key-asc{ background:var(--emerald); box-shadow:0 0 8px var(--emerald); }
 .key-now{ background:var(--gold); box-shadow:0 0 8px var(--gold); }
 .table-wrap{ margin-top:26px; overflow-x:auto; }
@@ -513,15 +551,35 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
   vertical-align:middle;
 }
 .house-table tr.is-asc td{ color:var(--txt); }
-.ht-h{ font-family:var(--pf); font-size:13px; color:var(--gold); white-space:nowrap; }
+.ht-h{ font-family:var(--pf); font-size:13px; color:#7cc0ff; white-space:nowrap; }
 .ht-area{ color:var(--muted); white-space:nowrap; }
-.ht-sign{ font-family:var(--serif); font-weight:600; color:var(--txt); white-space:nowrap; }
+.ht-sign{ font-family:var(--serif); font-weight:600; color:#6ee7b7; white-space:nowrap; }
+.house-table tr.is-asc td.ht-h{ color:#7cc0ff; }
+.house-table tr.is-asc td.ht-sign{ color:#6ee7b7; }
 .p-chip{ display:inline-block; margin:2px 4px 2px 0; font-weight:500; color:var(--txt2); white-space:nowrap; }
 .p-chip.p-asc{ color:var(--emerald); font-weight:700; }
 .p-chip.p-now{ color:var(--gold-pale); font-weight:700; text-shadow:0 0 12px rgba(212,175,106,.5); }
 .p-chip.p-asc.p-now{ color:var(--gold-pale); }
 .ht-empty{ color:rgba(142,154,171,.6); }
 .chart-note{ margin-top:20px; font-size:11.8px; line-height:1.7; color:var(--muted); }
+
+/* ---------- D9 compare table ---------- */
+.d9-cap{ margin-top:24px; font-size:12.5px; line-height:1.7; color:var(--muted); }
+.d9-cap .varg{ color:var(--gold-pale); font-weight:600; }
+.d9-cap .varg-list{ color:var(--gold-light); font-family:var(--serif); font-weight:700; font-size:13.5px; }
+.d9-table{ min-width:480px; table-layout:fixed; }
+.d9-table col.col-h{ width:17%; }
+.d9-table col.col-area{ width:25%; }
+.d9-table col.col-planets{ width:33%; }
+.d9-table td.d9-planet{ white-space:nowrap; color:var(--txt); font-weight:600; }
+.d9-table .pl-dot{ display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:8px; vertical-align:1px; }
+.d9-table td.d9-planet.is-now{ color:var(--gold-pale); text-shadow:0 0 12px rgba(212,175,106,.45); }
+.d9-table td.d9-sign{ font-family:var(--serif); font-weight:700; font-size:14.5px; color:#6ee7b7; white-space:nowrap; }
+.d9-table td.d9-note{ font-size:12.3px; white-space:nowrap; }
+.d9-table .varg{ color:var(--gold-pale); font-weight:600; letter-spacing:.01em; }
+.d9-table .none{ color:rgba(142,154,171,.55); }
+.d9-table tr.is-varg{ background:linear-gradient(90deg, rgba(212,175,106,.085), rgba(212,175,106,0) 78%); }
+.d9-table tr.is-varg td.d9-planet{ color:var(--gold-pale); }
 
 /* ---------- epilogue & actions ---------- */
 .epilogue{
@@ -618,6 +676,16 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
   .turn-item + .turn-item{ border-top:1px solid var(--hair); padding-top:24px; }
   .house-table{ min-width:460px; }
   .house-table td{ font-size:12.8px; padding:10px 8px; }
+  .map-tabs{ gap:22px; margin-top:16px; }
+  .map-tab{ font-size:13.5px; padding:4px 2px 11px; }
+  .map-tab .map-code{ font-size:15px; }
+  .map-sub{ font-size:13px; }
+  .chart-key{ gap:8px 16px; font-size:11px; }
+  .d9-table{ min-width:0; table-layout:auto; }
+  .d9-table td.d9-note{ white-space:nowrap; font-size:11px; }
+  .d9-table td.d9-sign{ font-size:13.5px; }
+  .d9-table thead th{ font-size:9.8px; letter-spacing:.1em; padding:10px 5px; }
+  .d9-table td{ padding:10px 5px; }
   .epilogue{ margin-top:54px; padding:32px 4px; }
   .result-head{ padding-bottom:20px; }
   .badge-row{ gap:10px; }
@@ -917,23 +985,59 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
         <span class="panel-chip">북인도식</span>
       </div>
       <p class="chart-meta" id="chartMeta">북인도식(North Indian) 다이아몬드 차트 · 라히리(Lahiri) 항성황도 · 정수궁(Whole Sign) 하우스</p>
-      <p class="chart-notice" id="timeUnknownChartNote" hidden><b>시각 모름 참고 안내</b> · 태어난 시각을 몰라 정오(12:00 KST) 기준으로 계산했어요. 상승궁(ASC)은 달(Moon)이 있는 별자리를 1하우스로 삼는 <b>찬드라 라그나(Chandra Lagna)</b> 참고 기준이며, 실제 상승궁과 하우스 배치는 출생 시각에 따라 달라질 수 있습니다.</p>
-      <div class="chart-wrap">
-        <svg id="houseChartSvg" viewBox="0 0 360 360" role="img" aria-label="12하우스 북인도식 출생 차트"></svg>
+
+      <div class="map-tabs" role="tablist" aria-label="지도 선택 — D1 외면 지도, D9 내면 지도">
+        <button class="map-tab active" id="map-tab-d1" role="tab" aria-selected="true" aria-controls="pane-d1" data-map="d1" type="button"><span class="map-code">D1</span><span class="map-dot" aria-hidden="true">·</span><span class="map-name">외면 지도</span></button>
+        <button class="map-tab map-tab-d9" id="map-tab-d9" role="tab" aria-selected="false" aria-controls="pane-d9" data-map="d9" tabindex="-1" type="button"><span class="map-code">D9</span><span class="map-dot" aria-hidden="true">·</span><span class="map-name">내면 지도</span></button>
       </div>
-      <div class="chart-key" aria-hidden="true">
-        <span><i class="key key-asc"></i>ASC = 상승궁(1하우스)</span>
-        <span><i class="key key-now"></i>지금 대운의 주인 행성</span>
+
+      <div class="map-pane map-pane-d1" id="pane-d1" role="tabpanel" aria-labelledby="map-tab-d1">
+        <p class="map-sub">태어난 순간의 겉모습 — 첫인상과 삶의 큰 흐름을 보는 기본 지도</p>
+        <p class="chart-notice" id="timeUnknownChartNote" hidden><b>시각 모름 참고 안내</b> · 태어난 시각을 몰라 정오(12:00 KST) 기준으로 계산했어요. 상승궁(ASC)은 달(Moon)이 있는 별자리를 1하우스로 삼는 <b>찬드라 라그나(Chandra Lagna)</b> 참고 기준이며, 실제 상승궁과 하우스 배치는 출생 시각에 따라 달라질 수 있습니다.</p>
+        <div class="chart-wrap">
+          <svg id="houseChartSvg" viewBox="0 0 360 360" role="img" aria-label="12하우스 북인도식 출생 차트"></svg>
+        </div>
+        <div class="chart-key" aria-hidden="true">
+          <span><i class="key key-house"></i>하우스 = 숫자 (1H~12H)</span>
+          <span><i class="key key-sign"></i>별자리 = 이름 (양~물고기)</span>
+          <span><i class="key key-asc"></i>ASC = 상승궁(1하우스)</span>
+          <span><i class="key key-now"></i>지금 대운의 주인 행성</span>
+        </div>
+        <div class="table-wrap">
+          <table class="house-table">
+            <caption class="sr-only">12하우스별 별자리와 배치된 행성</caption>
+            <colgroup><col class="col-h"><col class="col-area"><col class="col-sign"><col class="col-planets"></colgroup>
+            <thead><tr><th scope="col">하우스</th><th scope="col">삶의 영역</th><th scope="col">별자리</th><th scope="col">행성</th></tr></thead>
+            <tbody id="houseTableBody"></tbody>
+          </table>
+        </div>
+        <p class="chart-note" id="houseNote">※ 항성황도(라히리)와 정수궁 하우스 기준의 참고용 차트예요. 점성술은 전통 상징 체계로, 의학·법률·투자 판단의 근거가 아니에요.</p>
       </div>
-      <div class="table-wrap">
-        <table class="house-table">
-          <caption class="sr-only">12하우스별 별자리와 배치된 행성</caption>
-          <colgroup><col class="col-h"><col class="col-area"><col class="col-sign"><col class="col-planets"></colgroup>
-          <thead><tr><th scope="col">하우스</th><th scope="col">삶의 영역</th><th scope="col">별자리</th><th scope="col">행성</th></tr></thead>
-          <tbody id="houseTableBody"></tbody>
-        </table>
+
+      <div class="map-pane map-pane-d9" id="pane-d9" role="tabpanel" aria-labelledby="map-tab-d9" hidden>
+        <p class="map-sub" id="d9Sub">진짜 속마음 · 결혼/파트너십 · 30대 후반 이후 흐름을 확대해 본 지도</p>
+        <p class="map-lagna" id="d9LagnaLine"></p>
+        <p class="chart-notice" id="d9TimeUnknownNote" hidden><b>시각 모름 참고 안내</b> · 태어난 시각을 몰라 D9 상승궁은 알 수 없어요. 아래 D9 지도는 달이 있는 별자리를 1H로 둔 참고 배치라 실제 하우스 번호(1H~12H)는 달라질 수 있어요. 행성의 D1 → D9 별자리 변화는 그대로 확인할 수 있어요.</p>
+        <div class="chart-wrap">
+          <svg id="d9ChartSvg" viewBox="0 0 360 360" role="img" aria-label="D9 나밤샤 내면 지도"></svg>
+        </div>
+        <div class="chart-key" aria-hidden="true">
+          <span><i class="key key-house"></i>하우스 = 숫자 (1H~12H)</span>
+          <span><i class="key key-sign"></i>별자리 = 이름 (양~물고기)</span>
+          <span><i class="key key-asc"></i>ASC = D9 상승궁(1하우스)</span>
+          <span><i class="key key-now"></i>지금 대운의 주인 행성</span>
+        </div>
+        <p class="d9-cap" id="d9TableCap"></p>
+        <div class="table-wrap">
+          <table class="house-table d9-table">
+            <caption class="sr-only">행성별 D1 겉모습 별자리와 D9 속마음 별자리 비교</caption>
+            <colgroup><col class="col-h"><col class="col-area"><col class="col-area"><col class="col-planets"></colgroup>
+            <thead><tr><th scope="col">행성</th><th scope="col">D1 · 겉모습 별자리</th><th scope="col">D9 · 속마음 별자리</th><th scope="col">한눈에</th></tr></thead>
+            <tbody id="d9CompareBody"></tbody>
+          </table>
+        </div>
+        <p class="chart-note" id="d9Note">※ D9(나밤샤)는 별자리 하나를 9조각으로 나눠 ‘진짜 속마음’을 확대해 보는 지도예요. 행성의 D1 → D9 별자리 이동은 행성의 황도 위치로 계산되고, 상승궁과 하우스(1H~12H)는 출생 시각에 따라 달라져요. 점성술은 전통 상징 체계로, 의학·법률·투자 판단의 근거가 아니에요.</p>
       </div>
-      <p class="chart-note" id="houseNote">※ 항성황도(라히리)와 정수궁 하우스 기준의 참고용 차트예요. 점성술은 전통 상징 체계로, 의학·법률·투자 판단의 근거가 아니에요.</p>
     </section>
 
     <section class="epilogue" aria-label="한 줄 정리">
@@ -996,7 +1100,7 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
   };
 
   var SIGN_KO = ['양자리','황소자리','쌍둥이자리','게자리','사자자리','처녀자리','천칭자리','전갈자리','사수자리','염소자리','물병자리','물고기자리'];
-  var SIGN_SHORT = ['양','황소','쌍둥','게','사자','처녀','천칭','전갈','사수','염소','물병','물고기'];
+  var SIGN_SHORT = ['양','황소','쌍둥이','게','사자','처녀','천칭','전갈','사수','염소','물병','물고기'];
   var PLANET_ORDER = ['sun','moon','mercury','venus','mars','jupiter','saturn','rahu','ketu'];
   var PLANET_KO = { sun:'태양', moon:'달', mercury:'수성', venus:'금성', mars:'화성', jupiter:'목성', saturn:'토성', rahu:'라후', ketu:'케투' };
   var HOUSE_AREA = ['나/성향','저축/자산','형제/소통','가정/내면','창작/연애','일/건강','파트너십','변화/공유','배움/행운','커리어','수입/인맥','휴식/해방'];
@@ -1248,6 +1352,15 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
     var v1 = arr[Math.min(100, i + 1)];
     return v0 + (v1 - v0) * f;
   }
+  /* Parashara Navamsa (D9): sign = floor(lon / 30), pada = floor((lon % 30) / (30 / 9)) */
+  function navamsaSign(lon){
+    var x = norm360(lon);
+    var sign = Math.floor(x / 30) % 12;
+    var pada = Math.floor((x % 30) / (30 / 9));
+    if (pada > 8) pada = 8;
+    var start = (sign % 4 === 0) ? 0 : (sign % 4 === 1) ? 9 : (sign % 4 === 2) ? 6 : 3;
+    return (start + pada) % 12;
+  }
   function buildChart(p){
     var birth = parseISO(p.birthDate);
     var hh = 12, mm = 0;
@@ -1277,6 +1390,19 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
       var sign = Math.floor(sid[key] / 30) % 12;
       var hIdx = ((sign - lagnaSign) % 12 + 12) % 12;
       planets.push({ key:key, ko:PLANET_KO[key], sign:sign, house:hIdx + 1, deg:sid[key] - sign * 30 });
+    }
+    /* D9 (Navamsa) — derived from the exact same sidereal longitudes; D1 values above are untouched */
+    var d9LagnaSign = p.timeUnknown ? navamsaSign(sid.moon) : navamsaSign(ascSid);
+    var d9Planets = [];
+    for (var di = 0; di < PLANET_ORDER.length; di++){
+      var Dkey = PLANET_ORDER[di];
+      var d1Sign = Math.floor(sid[Dkey] / 30) % 12;
+      var d9Sign = navamsaSign(sid[Dkey]);
+      d9Planets.push({
+        key:Dkey, ko:PLANET_KO[Dkey], d1Sign:d1Sign, d9Sign:d9Sign,
+        house:(((d9Sign - d9LagnaSign) % 12) + 12) % 12 + 1,
+        vargottama:(d1Sign === d9Sign)
+      });
     }
     /* Vimshottari maha dasha from the Moon's nakshatra */
     var nakLen = 360 / 27;
@@ -1311,6 +1437,7 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
     return {
       birth:birth, jd:jd, ayan:ayan, lagnaSign:lagnaSign, lagnaText:lagnaText, timeUnknown:!!p.timeUnknown,
       ascSid:ascSid, planets:planets, nakshatra:nk, nakFrac:frac, seed:seed, periods:periods, cur:cur,
+      d9LagnaSign:d9LagnaSign, d9Planets:d9Planets,
       ageExact:Math.max(0, yearsBetween(birth, TODAY)),
       ageInt:Math.max(0, fullYears(birth, TODAY)),
       curves:buildCurves(periods, seed)
@@ -1375,70 +1502,106 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
     'M352 8 L266 94 L180 8 Z'
   ];
 
+  /* ---------------- D1 · D9 North Indian diamond chart — clean label rules ----------------
+     Houses = numbers (1H~12H) in sky blue #7cc0ff · Zodiac signs = Korean names in mint #6ee7b7
+     (no zodiac sign numbers inside the diamond; key houses get a short role label) */
+  var CH_HOUSE = '#7cc0ff';
+  var CH_SIGN = '#6ee7b7';
+  var HOUSE_KEY_LABEL = { 0:'1H · 나', 3:'4H · 집', 6:'7H · 결혼', 9:'10H · 직업' };
+
+  function houseLabelText(h){
+    return HOUSE_KEY_LABEL[h] || ((h + 1) + 'H');
+  }
+
   function layQuadTop(n){
     var cols3 = [146, 180, 214], cols2 = [163, 197], col1 = [180];
-    var rowCount = n <= 3 ? 1 : (n <= 6 ? 2 : 3);
-    var rowsY = rowCount === 1 ? [98] : (rowCount === 2 ? [88, 114] : [80, 102, 124]);
+    var rowsY, fs;
+    if (n <= 3){ rowsY = [100]; fs = 13; }
+    else if (n <= 6){ rowsY = [92, 117]; fs = 12.6; }
+    else { rowsY = [88, 108, 128]; fs = 11.4; }
     var slots = [], remaining = n, r = 0;
-    while (remaining > 0 && r < rowCount){
+    while (remaining > 0 && r < rowsY.length){
       var cnt = Math.min(3, remaining);
       var xs = cnt === 3 ? cols3 : (cnt === 2 ? cols2 : col1);
       for (var i = 0; i < cnt; i++) slots.push([xs[i], rowsY[r]]);
       remaining -= cnt; r++;
     }
-    return { mode:'single', head:[180, 57], hfs:9.2, sfs:10.4, fs: n > 6 ? 12 : 13, slots: slots, more: remaining > 0 ? [180, 144] : null };
+    return { mode:'single', lab:[180, 50], sgn:[180, 70], lfs:10.6, sfs:17, fs:fs, slots:slots, more: remaining > 0 ? [180, 146] : null };
   }
   function layQuadLeft(n){
     var cols3 = [60, 94, 128], cols2 = [77, 111], col1 = [94];
-    var rowCount = n <= 3 ? 1 : (n <= 6 ? 2 : 3);
-    var rowsY = rowCount === 1 ? [186] : (rowCount === 2 ? [170, 206] : [167, 189, 211]);
+    var rowsY, fs;
+    if (n <= 3){ rowsY = [186]; fs = 13; }
+    else if (n <= 6){ rowsY = [180, 205]; fs = 12.6; }
+    else { rowsY = [176, 194, 212]; fs = 11.4; }
     var slots = [], remaining = n, r = 0;
-    while (remaining > 0 && r < rowCount){
+    while (remaining > 0 && r < rowsY.length){
       var cnt = Math.min(3, remaining);
       var xs = cnt === 3 ? cols3 : (cnt === 2 ? cols2 : col1);
       for (var i = 0; i < cnt; i++) slots.push([xs[i], rowsY[r]]);
       remaining -= cnt; r++;
     }
-    return { mode:'single', head:[94, 146], hfs:9.2, sfs:10.4, fs: n > 6 ? 12 : 13, slots: slots, more: remaining > 0 ? [94, 230] : null };
+    return { mode:'single', lab:[94, 130], sgn:[94, 152], lfs:10.6, sfs:17, fs:fs, slots:slots, more: remaining > 0 ? [94, 232] : null };
   }
-  function layCorner(n){
-    if (n <= 1) return { mode:'single', head:[94, 35], hfs:9.2, sfs:10.4, fs:13, slots: n === 1 ? [[94, 58]] : [], more:null };
-    if (n === 2) return { mode:'single', head:[94, 35], hfs:9.2, sfs:10.4, fs:13, slots: [[76, 58], [112, 58]], more:null };
-    if (n === 3) return { mode:'single', head:[94, 31], hfs:9.2, sfs:10.4, fs:12, slots: [[68, 54], [94, 54], [120, 54]], more:null };
-    if (n === 4) return { mode:'single', head:[94, 29], hfs:9.2, sfs:10.4, fs:11.5, slots: [[64, 51], [95, 51], [126, 51], [94, 73]], more:null };
-    return { mode:'single', head:[94, 26], hfs:9.2, sfs:10.4, fs:10.8, slots: [[63, 47], [95, 47], [127, 47], [80, 66], [108, 66]], more: n > 5 ? [94, 86] : null };
+  /* Corner cells: laid out in "distance from the outer edge" (cd) so the ink box
+     sits symmetrically whether the cell is top or bottom (mirrored) — no line crossing. */
+  function cornerCoord(idx, x9, cd, fs){
+    var isRight = (idx === 7 || idx === 11);
+    var isBottom = (idx === 5 || idx === 7);
+    var off = 0.34 * fs; /* ink center -> baseline (ascent .90f, descent .22f) */
+    var dbase = isBottom ? (cd - off) : (cd + off);
+    var y = isBottom ? (352 - dbase) : (8 + dbase);
+    var x = (isRight ? 266 : 94) + x9;
+    return [x, y];
+  }
+  function layCorner(idx, n){
+    function C(x9, cd, fs){ return cornerCoord(idx, x9, cd, fs); }
+    if (n <= 0) return { mode:'single', lab:C(0, 22, 10.6), sgn:C(0, 44, 15.5), lfs:10.6, sfs:15.5, fs:13, slots:[], more:null };
+    if (n === 1) return { mode:'single', lab:C(0, 19, 10.4), sgn:C(0, 37, 14.5), lfs:10.4, sfs:14.5, fs:11.6, slots:[C(0, 57, 11.6)], more:null };
+    if (n === 2) return { mode:'single', lab:C(0, 13, 10.2), sgn:C(0, 30, 14), lfs:10.2, sfs:14, fs:10.8, slots:[C(-14, 48, 10.8), C(14, 48, 10.8)], more:null };
+    if (n === 3) return { mode:'single', lab:C(0, 10, 10), sgn:C(0, 26, 13.5), lfs:10, sfs:13.5, fs:10.4,
+      slots:[C(-14.5, 42, 10.4), C(14.5, 42, 10.4), C(0, 57, 10.4)], more:null };
+    if (n === 4) return { mode:'single', lab:C(0, 9, 9.4), sgn:C(0, 23, 12), lfs:9.4, sfs:12, fs:10.2,
+      slots:[C(-14.5, 38, 10.2), C(14.5, 38, 10.2), C(-13, 52, 9.8), C(13, 52, 9.8)], more:null };
+    return { mode:'single', lab:C(0, 8, 9.4), sgn:C(0, 21, 11.5), lfs:9.4, sfs:11.5, fs:9.8,
+      slots:[C(-14, 34.5, 9.8), C(14, 34.5, 9.8), C(-13.5, 48, 9.8), C(13.5, 48, 9.8)],
+      more: C(0, 62, 9) };
   }
   function laySide(n){
     var slots, more = null, fs;
     if (n <= 0){ slots = []; fs = 12.5; }
-    else if (n === 1){ slots = [[30, 121]]; fs = 12.5; }
-    else if (n === 2){ slots = [[27, 121], [27, 140]]; fs = 12.5; }
+    else if (n === 1){ slots = [[31, 121]]; fs = 12.5; }
+    else if (n === 2){ slots = [[28, 121], [25, 140]]; fs = 11; }
     else {
-      slots = [[23, 120], [48, 120], [27, 138]];
-      fs = 10.0;
-      if (n > 3) more = [19, 155];
+      slots = [[24, 120], [47.5, 120], [29, 138]];
+      fs = 9.0;
+      if (n > 3) more = [17, 155];
     }
-    return { mode:'double', num:[46, 84], sign:[46, 100], hfs:9.4, sfs:10.4, fs: fs, slots: slots.slice(0, Math.min(n, 3)), more: more };
+    return { mode:'double', num:[46, 84], sign:[46, 101], hfs:10.2, sfs:11.4, fs: fs, slots: slots.slice(0, Math.min(n, 3)), more: more };
   }
   function houseLayout(idx, n){
     var isRight = (idx === 7 || idx === 8 || idx === 9 || idx === 10 || idx === 11);
     var isBottom = (idx === 4 || idx === 5 || idx === 6 || idx === 7 || idx === 8);
     function pt(p){ return [isRight ? 360 - p[0] : p[0], isBottom ? 360 - p[1] : p[1]]; }
+    if (idx === 1 || idx === 5 || idx === 7 || idx === 11){
+      var C = layCorner(idx, n);
+      return { mode:'single', lab:C.lab, sgn:C.sgn, num:null, sign:null, slots:C.slots, more:C.more, fs:C.fs, lfs:C.lfs, sfs:C.sfs };
+    }
     var L;
     if (idx === 0 || idx === 6) L = layQuadTop(n);
     else if (idx === 3 || idx === 9) L = layQuadLeft(n);
-    else if (idx === 1 || idx === 5 || idx === 7 || idx === 11) L = layCorner(n);
     else L = laySide(n);
     var slots = [];
     for (var i = 0; i < L.slots.length; i++) slots.push(pt(L.slots[i]));
     return {
       mode: L.mode,
-      head: L.head ? pt(L.head) : null,
+      lab: L.lab ? pt(L.lab) : null,
+      sgn: L.sgn ? pt(L.sgn) : null,
       num: L.num ? pt(L.num) : null,
       sign: L.sign ? pt(L.sign) : null,
       slots: slots,
       more: L.more ? pt(L.more) : null,
-      fs: L.fs, hfs: L.hfs, sfs: L.sfs
+      fs: L.fs, lfs: L.lfs || L.hfs, sfs: L.sfs
     };
   }
 
@@ -1871,15 +2034,21 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
     return html;
   }
 
-  /* ---------------- 12-house North Indian chart — deep dark edition ---------------- */
-  function buildHouseChartDark(chart){
-    var items = houseItems(chart);
+  /* ---------------- D1 · D9 diamond chart renderer (deep dark edition) ---------------- */
+  function buildDiamondChart(chart, map){
+    var isD9 = map === 'd9';
+    var lagna = isD9 ? chart.d9LagnaSign : chart.lagnaSign;
+    var src = isD9 ? chart.d9Planets : chart.planets;
+    var items = [];
+    for (var a = 0; a < 12; a++) items[a] = [];
+    items[0].push({ key:'asc', ko:chart.timeUnknown ? 'ASC*' : 'ASC' });
+    for (var b = 0; b < src.length; b++) items[src[b].house - 1].push({ key:src[b].key, ko:src[b].ko });
     var nowKey = chart.periods[chart.cur].key;
-    var lordHouse = 0;
-    for (var i = 0; i < chart.planets.length; i++) if (chart.planets[i].key === nowKey) lordHouse = chart.planets[i].house - 1;
+    var lordHouse = -1;
+    for (var i = 0; i < src.length; i++) if (src[i].key === nowKey) lordHouse = src[i].house - 1;
     var s = '';
     s += '<path d="' + HOUSE_PATH[0] + '" fill="#4FBB9A" opacity=".10"/>';
-    if (lordHouse !== 0) s += '<path d="' + HOUSE_PATH[lordHouse] + '" fill="#D4AF6A" opacity=".13"/>';
+    if (lordHouse !== -1) s += '<path d="' + HOUSE_PATH[lordHouse] + '" fill="#D4AF6A" opacity=".13"/>';
     s += '<g fill="none" stroke="#D4AF6A" stroke-linejoin="round" stroke-linecap="round">' +
       '<rect x="8" y="8" width="344" height="344" stroke-width="1.05" stroke-opacity=".88"/>' +
       '<path d="M8 8 L352 352 M352 8 L8 352" stroke-width=".68" stroke-opacity=".5"/>' +
@@ -1890,17 +2059,13 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
     for (var h = 0; h < 12; h++){
       var list = items[h];
       var L = houseLayout(h, list.length);
-      var sign = (chart.lagnaSign + h) % 12;
+      var sign = (lagna + h) % 12;
       if (L.mode === 'double'){
-        s += '<text x="' + nf(L.num[0]) + '" y="' + nf(L.num[1]) + '" text-anchor="middle" font-size="' + L.hfs + '" font-weight="700" fill="#D4AF6A" letter-spacing=".8">' + (h + 1) + 'H</text>';
-        s += '<text x="' + nf(L.sign[0]) + '" y="' + nf(L.sign[1]) + '" text-anchor="middle" font-size="' + L.sfs + '" font-weight="700" font-family="Noto Serif KR, serif" fill="#C2CBD8">' + SIGN_KO[sign] + '</text>';
-      } else if (h === 0){
-        s += '<text x="' + nf(L.head[0]) + '" y="' + nf(L.head[1]) + '" text-anchor="middle" font-size="9.2" font-weight="800" letter-spacing=".2">' +
-          '<tspan fill="#4FBB9A">1H · ' + SIGN_KO[sign] + '</tspan></text>';
+        s += '<text class="ch-house" x="' + nf(L.num[0]) + '" y="' + nf(L.num[1]) + '" text-anchor="middle" font-size="' + L.lfs + '" fill="' + CH_HOUSE + '">' + houseLabelText(h) + '</text>';
+        s += '<text class="ch-sign" x="' + nf(L.sign[0]) + '" y="' + nf(L.sign[1]) + '" text-anchor="middle" font-size="' + L.sfs + '" fill="' + CH_SIGN + '">' + SIGN_SHORT[sign] + '</text>';
       } else {
-        s += '<text x="' + nf(L.head[0]) + '" y="' + nf(L.head[1]) + '" text-anchor="middle" font-size="' + L.hfs + '" font-weight="700">' +
-          '<tspan fill="#D4AF6A" letter-spacing=".7">' + (h + 1) + 'H</tspan>' +
-          '<tspan fill="#D6DEE9" font-family="Noto Serif KR, serif" font-size="' + L.sfs + '" font-weight="700"> · ' + SIGN_KO[sign] + '</tspan></text>';
+        s += '<text class="ch-house" x="' + nf(L.lab[0]) + '" y="' + nf(L.lab[1]) + '" text-anchor="middle" font-size="' + L.lfs + '" fill="' + CH_HOUSE + '">' + houseLabelText(h) + '</text>';
+        s += '<text class="ch-sign" x="' + nf(L.sgn[0]) + '" y="' + nf(L.sgn[1]) + '" text-anchor="middle" font-size="' + L.sfs + '" fill="' + CH_SIGN + '">' + SIGN_SHORT[sign] + '</text>';
       }
       for (var p = 0; p < list.length && p < L.slots.length; p++){
         var it = list[p];
@@ -1925,6 +2090,59 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
     }
     return s;
   }
+
+  function d9Items(chart){
+    var arr = [];
+    for (var i = 0; i < 12; i++) arr.push([]);
+    arr[0].push(chart.timeUnknown ? 'ASC*' : 'ASC');
+    for (var j = 0; j < chart.d9Planets.length; j++) arr[chart.d9Planets[j].house - 1].push(chart.d9Planets[j].ko);
+    return arr;
+  }
+  function d9AriaLabel(chart){
+    var items = d9Items(chart);
+    var parts = [];
+    for (var i = 0; i < 12; i++){
+      var sign = (chart.d9LagnaSign + i) % 12;
+      parts.push((i + 1) + '하우스 ' + SIGN_KO[sign] + ' ' + (items[i].length ? items[i].join(', ') : '비어 있음'));
+    }
+    var lagnaTxt = chart.timeUnknown ? '시각 모름으로 달자리 기준 참고 배치' : ('D9 상승궁 ' + SIGN_KO[chart.d9LagnaSign]);
+    return 'D9 나밤샤 내면 지도. ' + lagnaTxt + '. ' + parts.join('. ');
+  }
+  function buildD9CompareHTML(chart){
+    var nowKey = chart.periods[chart.cur].key;
+    var h = '';
+    for (var i = 0; i < chart.d9Planets.length; i++){
+      var p = chart.d9Planets[i];
+      h += '<tr' + (p.vargottama ? ' class="is-varg"' : '') + '>' +
+        '<td class="d9-planet' + (p.key === nowKey ? ' is-now' : '') + '"><span class="pl-dot" style="background:' + TINT[p.key] + ';box-shadow:0 0 6px ' + TINT[p.key] + '"></span>' + p.ko + '</td>' +
+        '<td class="d9-sign">' + SIGN_SHORT[p.d1Sign] + '</td>' +
+        '<td class="d9-sign">' + SIGN_SHORT[p.d9Sign] + '</td>' +
+        '<td class="d9-note">' + (p.vargottama ? '<span class="varg">✦ 겉과 속이 같은 별</span>' : '<span class="none">—</span>') + '</td>' +
+      '</tr>';
+    }
+    return h;
+  }
+  function buildD9Meta(chart){
+    var vNames = [];
+    for (var i = 0; i < chart.d9Planets.length; i++) if (chart.d9Planets[i].vargottama) vNames.push(chart.d9Planets[i].ko);
+    var ll = $('d9LagnaLine');
+    if (ll){
+      if (chart.timeUnknown){
+        ll.innerHTML = 'D9 상승궁 · <span class="ref">시각을 몰라 알 수 없어요 (달자리 기준 참고 배치)</span>';
+      } else {
+        var s = 'D9 상승궁 (1H) · <span class="sign">' + SIGN_SHORT[chart.d9LagnaSign] + '</span>';
+        if (chart.d9LagnaSign === chart.lagnaSign) s += ' <span class="varg">✦ 겉과 속이 같은 별</span>';
+        ll.innerHTML = s;
+      }
+    }
+    var cap = $('d9TableCap');
+    if (cap){
+      cap.innerHTML = '행성 9개의 겉모습 별자리(D1) → 속마음 별자리(D9)' +
+        (vNames.length
+          ? ' · <span class="varg">✦ 겉과 속이 같은 별</span> : <span class="varg-list">' + vNames.join(' · ') + '</span>'
+          : ' · <span class="varg">✦ 겉과 속이 같은 별</span>은 없어요');
+    }
+  }
   function buildHouseTableDark(chart){
     var items = houseItems(chart);
     var nowKey = chart.periods[chart.cur].key;
@@ -1944,7 +2162,7 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
       h += '<tr' + (i === 0 ? ' class="is-asc"' : '') + '>' +
         '<td class="ht-h">' + (i + 1) + 'H</td>' +
         '<td class="ht-area">' + HOUSE_AREA[i] + '</td>' +
-        '<td class="ht-sign">' + SIGN_KO[sign] + '</td>' +
+        '<td class="ht-sign">' + SIGN_SHORT[sign] + '</td>' +
         '<td class="ht-planets">' + cell + '</td></tr>';
     }
     return h;
@@ -2044,9 +2262,15 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
     $('turningGrid').innerHTML = buildTurningHTML(chart);
 
     $('timeUnknownChartNote').hidden = !profile.timeUnknown;
-    $('houseChartSvg').innerHTML = buildHouseChartDark(chart);
+    $('d9TimeUnknownNote').hidden = !profile.timeUnknown;
+    $('houseChartSvg').innerHTML = buildDiamondChart(chart, 'd1');
     $('houseChartSvg').setAttribute('aria-label', houseAriaLabel(chart));
     $('houseTableBody').innerHTML = buildHouseTableDark(chart);
+    $('d9ChartSvg').innerHTML = buildDiamondChart(chart, 'd9');
+    $('d9ChartSvg').setAttribute('aria-label', d9AriaLabel(chart));
+    $('d9CompareBody').innerHTML = buildD9CompareHTML(chart);
+    buildD9Meta(chart);
+    setMap('d1');
     v3Extras(chart, profile);
     window.setTimeout(function(){ centerTimelineOnNow(); updateTlActive(); }, 40);
   }
@@ -2214,6 +2438,33 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
       ticking = true;
       window.requestAnimationFrame(function(){ ticking = false; onScrollSpy(); });
     }, { passive: true });
+  }
+
+  /* ---------------- D1 · D9 map tabs (inside section 02) ---------------- */
+  function setMap(name){
+    var tabs = document.querySelectorAll('.map-tabs .map-tab');
+    for (var i = 0; i < tabs.length; i++){
+      var on = tabs[i].getAttribute('data-map') === name;
+      tabs[i].classList.toggle('active', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      tabs[i].tabIndex = on ? 0 : -1;
+      var pane = $(tabs[i].getAttribute('aria-controls'));
+      if (pane) pane.hidden = !on;
+    }
+  }
+  function setupMapTabs(){
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.map-tabs .map-tab'));
+    for (var i = 0; i < tabs.length; i++){
+      tabs[i].addEventListener('click', function(){ setMap(this.getAttribute('data-map')); });
+      tabs[i].addEventListener('keydown', function(ev){
+        var idx = tabs.indexOf(this), next = -1;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+        else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (ev.key === 'Home') next = 0;
+        else if (ev.key === 'End') next = tabs.length - 1;
+        if (next >= 0){ ev.preventDefault(); tabs[next].focus(); setMap(tabs[next].getAttribute('data-map')); }
+      });
+    }
   }
 
   /* ---------------- navigation ---------------- */
@@ -2419,6 +2670,7 @@ input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(.8) sepia(.
     bindEvents();
     setupTimeline();
     setupSectionTabs();
+    setupMapTabs();
     if (hp){
       goTo(3, { save: false });
       return;
